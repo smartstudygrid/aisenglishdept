@@ -123,8 +123,9 @@ All of these lists live in `js/data-pages.js`:
   audio and poster files.
 - `gradeLeaders.groups` — the three leader groups, with each leader's `name`, `role`,
   `initials`, `tone` and optional `note`.
-- `coCurriculars.activities` — activity cards; the Spelling Bee card links to the
-  `spellingBee` modal.
+- `coCurriculars.activities` - activity cards; the Spelling Bee card links to the
+  `spellingBee` modal and to the Spelling Bee 2026 programme & registration page via its
+  optional `link: { label, href }`.
 - `tutorials.steps` — the six Exam Creator tutorial steps (`title`, `blurb`, `embed`).
 - `pages.<route>` — the heading block (`eyebrow`, `title`, `desc`) shown at the top of each
   page.

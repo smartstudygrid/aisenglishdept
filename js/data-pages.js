@@ -139,6 +139,7 @@ Object.assign(window.AIS_DATA, {
       },
       {
         n: "02", title: "Spelling Bee", tone: "amber", icon: "award", modal: "spellingBee",
+        link: { label: "Spelling Bee 2026 — Program & Registration", href: "https://smartstudygrid.github.io/ais-spelling-bee-2026-program-info-and-registration/" },
         desc: "A classic, high-energy competition that challenges students to spell increasingly complex words aloud from memory. It builds vocabulary, deepens phonetic understanding, and helps students conquer stage fright."
       },
       {

@@ -511,10 +511,17 @@
   function renderCoCurriculars() {
     var p = D.pages["co-curriculars"];
     var items = D.coCurriculars.activities.map(function (a) {
+      var actions = "";
+      if (a.link && a.link.href) {
+        actions += '<a class="cc-action cc-action-primary" href="' + esc(a.link.href) + '" target="_blank" rel="noopener noreferrer"><span>' + esc(a.link.label || "Open link") + "</span>" + icon("arrowUpRight") + "</a>";
+      }
+      if (a.modal) {
+        actions += '<button type="button" class="cc-action" data-action="modal" data-arg="' + esc(a.modal) + '"><span>View Spelling Bee lists</span>' + icon("arrowRight") + "</button>";
+      }
       return '<article class="cc-card panel tone-' + a.tone + '">' +
         '<div class="cc-top"><span class="cc-num">' + esc(a.n) + '</span><span class="cc-icon">' + icon(a.icon) + "</span></div>" +
         "<h2>" + esc(a.title) + "</h2><p>" + esc(a.desc) + "</p>" +
-        (a.modal ? '<button type="button" class="cc-action" data-action="modal" data-arg="' + esc(a.modal) + '"><span>View Spelling Bee lists</span>' + icon("arrowRight") + "</button>" : "") +
+        (actions ? '<div class="cc-actions">' + actions + "</div>" : "") +
       "</article>";
     }).join("");
 
