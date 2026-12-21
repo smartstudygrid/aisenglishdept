@@ -1,0 +1,381 @@
+/* =====================================================================
+   AIS English Department Dashboard — CONTENT (core)
+   ---------------------------------------------------------------------
+   Everything shown on the dashboard lives in the js/data*.js files:
+     js/data.js        site info, navigation, home, resources, G Drive
+     js/data-pages.js  weekly tasks, grade leaders, co-curriculars, videos,
+                       pop-ups, time table, attendance, tasks, admin
+
+   HOW TO UPDATE
+   • Change a title, description, icon, colour or link below and refresh.
+   • Add a tile by copying an existing { ... } entry in the list.
+   • Tile target (use ONE of these):
+       href: "https://…"            opens an external site in a new tab
+       route: "resources"           opens a page inside this dashboard
+       action: "video", arg: "…"    opens a pop-up (see videos / modals)
+       disabled: true               shown as "Not linked yet"
+   • tone: blue | rose | teal | amber | violet | emerald | indigo | slate
+   • icon: any name from the ICONS map in js/app.js
+   ===================================================================== */
+window.AIS_DATA = {
+
+  /* ---------------------------------------------------------------
+     SITE
+     --------------------------------------------------------------- */
+  site: {
+    name: "AIS English",
+    tagline: "Department Dashboard",
+    school: "Al-Rowad International Schools",
+    section: "English Department · Boys Section",
+    year: "2026–2027",
+    designer: "Amanullah Khan",
+    description:
+      "Planning, assessment, teaching tools and department resources — everything the English Department needs, in one place.",
+    visitKey: "ais_dashboard_visits"
+  },
+
+  /* ---------------------------------------------------------------
+     NAVIGATION
+     --------------------------------------------------------------- */
+  nav: {
+    primary: [
+      { label: "Home", route: "home" },
+      { label: "Resources", route: "resources" },
+      { label: "Tasks", route: "tasks" },
+      { label: "G Drive", route: "gdrive" },
+      { label: "Weekly Tasks", route: "weekly-tasks" },
+      { label: "Grade Leaders", route: "grade-leaders" }
+    ],
+    more: [
+      { label: "Co-Curriculars", route: "co-curriculars", icon: "star" },
+      { label: "Exam Creator Tutorials", route: "exam-creator-tutorials", icon: "playCircle" },
+      { label: "Time Table", route: "timetable", icon: "calendarClock" },
+      { label: "PD Attendance", route: "pd-attendance", icon: "qrCode" },
+      { label: "Suggestion Form", route: "suggestion", icon: "messageSquare" },
+      { label: "1-Minute Overview", action: "video", arg: "overview", icon: "film" },
+      { divider: true },
+      { label: "Admin Area", route: "admin", icon: "lock" }
+    ]
+  },
+
+  /* ---------------------------------------------------------------
+     HOME
+     Tiles are shown as a compact "launchpad" of buttons so the whole
+     Home screen fits on one desktop screen. `desc` becomes the hover
+     tooltip and is still searchable. Categories decide the order and
+     colour of the buttons.
+     --------------------------------------------------------------- */
+  home: {
+    hero: {
+      eyebrow: "Al-Rowad International Schools · English Department",
+      title: "AIS English",
+      titleAccent: "Dashboard",
+      description: "Every tool, exam resource and department link — one click away.",
+      searchPlaceholder: "Search links, tools and pages…",
+      popular: ["Resources", "Weekly Tasks", "Exam Creator", "Spelling Bee", "Admin"]
+    },
+    categories: [
+      { key: "planning",   label: "Planning",       tone: "blue",  icon: "compass" },
+      { key: "assessment", label: "Assessment",     tone: "rose",  icon: "clipboard" },
+      { key: "teaching",   label: "Teaching",       tone: "teal",  icon: "bookOpen" },
+      { key: "department", label: "Department",     tone: "amber", icon: "users" },
+      { key: "admin",      label: "Administration", tone: "slate", icon: "lock" }
+    ],
+    tiles: [
+      /* ------------------------- PLANNING ------------------------- */
+      {
+        title: "Cover Plan", cat: "planning", tone: "blue", icon: "layout",
+        desc: "Design a complete weekly cover plan in minutes.",
+        href: "https://cover-plan-creator-v2.smartstudygrid.workers.dev/",
+        keywords: "cover plan creator substitute weekly"
+      },
+      {
+        title: "Curriculum Plan", cat: "planning", tone: "blue", icon: "map",
+        desc: "Year-long curriculum map and pacing guide.",
+        href: "https://docs.google.com/spreadsheets/d/1wBxo62j6oyVnnmT2cmVhz0vQRnkkq0u-oVtdF6P_cbA/edit?usp=sharing",
+        keywords: "curriculum map google sheets yearly"
+      },
+      {
+        title: "Academic Calendar", cat: "planning", tone: "blue", icon: "calendar",
+        desc: "Key dates, exams and school-wide events.",
+        href: "https://smartstudygrid.github.io/ais-calendar",
+        keywords: "calendar dates schedule events"
+      },
+      {
+        title: "Dept. Handbook", cat: "planning", tone: "blue", icon: "book",
+        desc: "Policies, procedures and department expectations.",
+        href: "https://smartstudygrid.github.io/engdepthandbook/",
+        keywords: "handbook policy guide department"
+      },
+      {
+        title: "Complete Material Covered", cat: "planning", tone: "blue", icon: "checkSquare",
+        desc: "Track what has been taught across all grades.",
+        href: "https://smartstudygrid.github.io/ais-material-covered/",
+        keywords: "material covered tracker coverage"
+      },
+      {
+        title: "Upload Projects", cat: "planning", tone: "blue", icon: "folderUp",
+        desc: "Shared Drive folder for project submissions.",
+        href: "https://drive.google.com/drive/folders/1NnYzOyt3Dp-gmqAtVAqo-jeYgzc8cmnc?usp=drive_link",
+        keywords: "projects upload drive folder"
+      },
+      {
+        title: "Curriculum (View)", cat: "planning", tone: "blue", icon: "layers",
+        desc: "View the 2026–2027 English curriculum.",
+        href: "https://linktr.ee/rowad.curriculum2627",
+        keywords: "curriculum view linktree 2026 2027"
+      },
+
+      /* ------------------------ ASSESSMENT ------------------------ */
+      {
+        title: "Semester 1 Final Exam", cat: "assessment", tone: "rose", icon: "fileText",
+        desc: "Final exam papers and resources for Semester 1.",
+        href: "https://smartstudygrid.github.io/Semester1-Final-Exam-2026/",
+        keywords: "final exam semester 1 papers"
+      },
+      {
+        title: "Mid Term Schedule", cat: "assessment", tone: "rose", icon: "clock",
+        desc: "Mid-term exam timetable by grade.",
+        href: "https://smartstudygrid.github.io/mid-term-2026/#g489us",
+        keywords: "midterm mid term schedule timetable exam"
+      },
+      {
+        title: "Exam Creator", cat: "assessment", tone: "rose", icon: "filePlus",
+        desc: "Build printable, professional exams quickly.",
+        href: "https://ais-exam-creator-firebase.smartstudygrid.workers.dev/",
+        keywords: "exam creator test builder paper"
+      },
+      {
+        title: "Bubble Sheet (Exam)", cat: "assessment", tone: "rose", icon: "scan",
+        desc: "ZipGrade bubble sheet for exam scanning.",
+        href: "https://www.zipgrade.com/sharing/ilEqEU8k/",
+        keywords: "bubble sheet zipgrade scan mcq"
+      },
+      {
+        title: "Baseline Test", cat: "assessment", tone: "rose", icon: "clipboard",
+        desc: "Baseline tests for Grades 4–12 (US & UK sections).",
+        href: "https://baselinetest2026.oneapp.dev/",
+        keywords: "baseline diagnostic test beginning year"
+      },
+      {
+        title: "Attendance", cat: "assessment", tone: "rose", icon: "userCheck",
+        desc: "Attendance for English department meetings.",
+        href: "https://smartstudygrid.github.io/attendance-for-meeting-eng-boys/",
+        keywords: "attendance meeting english boys"
+      },
+
+      /* ------------------------- TEACHING ------------------------- */
+      {
+        title: "Google Drive", cat: "teaching", tone: "teal", icon: "folder",
+        desc: "Grade-level folders for resources and materials.",
+        route: "gdrive", keywords: "g drive google drive folders grades resources"
+      },
+      {
+        title: "Resources", cat: "teaching", tone: "teal", icon: "grid",
+        desc: "All teaching tools, apps and downloads.",
+        route: "resources", keywords: "resources tools apps links downloads"
+      },
+      {
+        title: "Weekly Tasks", cat: "teaching", tone: "teal", icon: "listChecks",
+        desc: "Weekly responsibilities, deadlines and audio note.",
+        route: "weekly-tasks", keywords: "weekly tasks responsibilities checklist"
+      },
+      {
+        title: "Grade Leaders", cat: "teaching", tone: "teal", icon: "users",
+        desc: "English grade leaders by school section.",
+        route: "grade-leaders", keywords: "grade leaders coordinators assigned"
+      },
+      {
+        title: "StudySync + Gemini", cat: "teaching", tone: "teal", icon: "sparkles",
+        desc: "Watch the tutorial for using StudySync with Gemini.",
+        action: "video", arg: "studySync", keywords: "studysync gemini video tutorial ai"
+      },
+      {
+        title: "Lesson Timing", cat: "teaching", tone: "teal", icon: "timer",
+        desc: "Online and in-person daily lesson timings.",
+        action: "modal", arg: "timing", keywords: "lesson timing online in person timetable"
+      },
+
+      /* ------------------------ DEPARTMENT ------------------------ */
+      {
+        title: "Co-Curriculars", cat: "department", tone: "amber", icon: "star",
+        desc: "Seven English activities beyond the classroom.",
+        route: "co-curriculars", keywords: "co curricular activities clubs english club spelling bee debates"
+      },
+      {
+        title: "Cognia Data Submission", cat: "department", tone: "amber", icon: "shieldCheck",
+        desc: "Shared Drive folder for Cognia Standard 30 evidence.",
+        href: "https://drive.google.com/drive/folders/1QASWBRaviGgXkI10LMqE2-nIoD57J0_H?usp=sharing",
+        keywords: "cognia data submission evidence drive standard 30"
+      },
+      {
+        title: "Data Evidence for Cognia", cat: "department", tone: "amber", icon: "info",
+        desc: "What to collect, how to label it and where to send it.",
+        action: "modal", arg: "cognia", keywords: "cognia data evidence checklist balanced assessment"
+      },
+
+      /* ----------------------- ADMINISTRATION --------------------- */
+      {
+        title: "Admin", cat: "admin", tone: "slate", icon: "lock",
+        desc: "Password-protected department links and tools.",
+        route: "admin", keywords: "admin important links password private"
+      }
+    ]
+  },
+
+  /* ---------------------------------------------------------------
+     RESOURCES
+     --------------------------------------------------------------- */
+  resources: {
+    kicker: "Teaching toolkit",
+    title: "Resources",
+    desc: "Every tool, tutorial and download the English Department uses — organised into one tidy library.",
+    categories: [
+      { key: "exams",    label: "Exams & Vocabulary", tone: "blue",  icon: "filePlus" },
+      { key: "teaching", label: "Planning & Classroom", tone: "teal",  icon: "bookOpen" },
+      { key: "videos",   label: "Video Tutorials",   tone: "violet", icon: "playCircle" },
+      { key: "grades",   label: "Grades & Schoology", tone: "amber", icon: "graduation" }
+    ],
+    tiles: [
+      /* ---- exams & vocabulary ---- */
+      {
+        title: "Exam Creator", cat: "exams", tone: "blue", icon: "filePlus",
+        desc: "Create exams with AI, import questions and export print-ready PDFs.",
+        href: "https://ais-exam-creator-firebase.smartstudygrid.workers.dev/"
+      },
+      {
+        title: "Sadlier Connect", cat: "exams", tone: "blue", icon: "bookOpen",
+        desc: "Vocabulary Workshop resources and online practice.",
+        href: "https://www.sadlierconnect.com/anonymous/resources?prevPath=%2Fanonymous%2Fproduct%2Fvw%3FproductId%3D4%26programId%3D240%26subjectId%3D1%26gradeId%3D9%26programSeriesId%3D1%26hash%3DdW5kZWZpbmVk&hash=dW5kZWZpbmVk"
+      },
+      {
+        title: "Create AI Vocab App", cat: "exams", tone: "blue", icon: "sparkles",
+        desc: "Step-by-step guide to building a vocabulary app with AI.",
+        href: "https://docs.google.com/document/d/1GIzmpyGbJtkipXGZGEbhg-0biMH0WHkkrjgFdww5pK4/edit?usp=sharing"
+      },
+      {
+        title: "Model Vocab App", cat: "exams", tone: "blue", icon: "appWindow",
+        desc: "Live example of a vocabulary app built with AI.",
+        href: "https://level-d-unit-1.smartstudygrid.workers.dev/"
+      },
+
+      /* ---- planning & classroom ---- */
+      {
+        title: "Exam Creator Tutorials", cat: "teaching", tone: "teal", icon: "playCircle",
+        desc: "Six short videos: from importing an exam to saving the answer key.",
+        route: "exam-creator-tutorials", badge: "6 videos"
+      },
+      {
+        title: "Intervention Plan", cat: "teaching", tone: "teal", icon: "lifeBuoy",
+        desc: "Student intervention plan template and tracker.",
+        href: "https://smartstudygrid.github.io/student-intervention-plan/"
+      },
+      {
+        title: "Baseline Test", cat: "teaching", tone: "teal", icon: "clipboard",
+        desc: "Baseline test for Grades 4–12 in the US and UK sections.",
+        href: "https://baselinetest2026.oneapp.dev/"
+      },
+      {
+        title: "Spelling Bee", cat: "teaching", tone: "teal", icon: "award",
+        desc: "Program information and registration for the AIS Spelling Bee.",
+        href: "https://smartstudygrid.github.io/ais-spelling-bee-2026-program-info-and-registration/"
+      },
+      {
+        title: "Students List", cat: "teaching", tone: "teal", icon: "users",
+        desc: "Student rosters for English classes.",
+        href: "https://picturevocab.github.io/ais-students-list/"
+      },
+      {
+        title: "Writing Samples", cat: "teaching", tone: "teal", icon: "penLine",
+        desc: "Shared Drive folder of student writing samples.",
+        href: "https://drive.google.com/drive/folders/17doglQhJoERjZ_iIjL-2z22Wwb97mH0c?usp=drive_link"
+      },
+      {
+        title: "Time Table Website", cat: "teaching", tone: "teal", icon: "calendarClock",
+        desc: "School timetable on EduPage.",
+        href: "https://arrowad.edupage.org/timetable/"
+      },
+
+      /* ---- video tutorials ---- */
+      {
+        title: "Import Marks to Schoology Gradebook", cat: "videos", tone: "violet", icon: "upload",
+        desc: "Video walkthrough: bring marks into the Schoology gradebook.",
+        action: "video", arg: "importMarks", badge: "Watch"
+      },
+      {
+        title: "StudySync + Gemini", cat: "videos", tone: "violet", icon: "sparkles",
+        desc: "Video tutorial: using Gemini together with StudySync.",
+        action: "video", arg: "studySync", badge: "Watch"
+      },
+
+      /* ---- grades & schoology ---- */
+      {
+        title: "MYAIS Grades Status", cat: "grades", tone: "amber", icon: "chart",
+        desc: "Check the status of grades in MYAIS.",
+        href: "https://qtr1marksupload.netlify.app/"
+      },
+      {
+        title: "Import Quiz to Schoology — Method 1", cat: "grades", tone: "amber", icon: "download",
+        desc: "MEGA download: import a quiz into Schoology.",
+        href: "https://mega.nz/file/zigyQBKa#d0A47qDefHLy6uwEyVw-ffZzfGsgeI6dDf3UV5MYIZU", badge: "MEGA"
+      },
+      {
+        title: "Import Quiz to Schoology — Method 2 (Recommended)", cat: "grades", tone: "amber", icon: "download",
+        desc: "Recommended MEGA download for importing quizzes.",
+        href: "https://mega.nz/file/zzQhAAzI#o-7j5BifIIXFE1hAk16IeIFc9mTCAE-GAJpFmBgolEU", badge: "MEGA"
+      },
+      {
+        title: "(G9–12) Bonus Questions: Quiz to Schoology — Method 3", cat: "grades", tone: "amber", icon: "download",
+        desc: "MEGA download for the bonus questions quiz import.",
+        href: "https://mega.nz/file/33wyySQA#Bnl3-D4wUmTB0wJX-ZSUsumDxOOFdg8viUXhKUJDrUs", badge: "MEGA"
+      },
+      {
+        title: "Bonus Quiz Link", cat: "grades", tone: "amber", icon: "link",
+        desc: "Open the bonus quiz directly in the browser.",
+        href: "https://smartstudygrid.github.io/scorm-quiz/", badge: "Open"
+      }
+    ]
+  },
+
+  /* ---------------------------------------------------------------
+     GOOGLE DRIVE
+     --------------------------------------------------------------- */
+  gdrive: {
+    kicker: "Shared folders",
+    title: "G Drive",
+    desc: "Grade-level Google Drive folders for the English Department. Choose a grade to open its folder in a new tab.",
+    groups: [
+      {
+        key: "g4-6", label: "Grades 4–6", tone: "blue", icon: "folder",
+        desc: "Lower Grades · Middle School",
+        folders: [
+          { label: "Grade 4", href: "https://drive.google.com/drive/folders/1QQ0FO3KbXDCIYmfuqMP03TOnsveeSJKZ?usp=sharing" },
+          { label: "Grade 5", href: "https://drive.google.com/drive/folders/1e9H4jV5yKcXqir2cAc7YjBaM7WczrVD6?usp=drive_link" },
+          { label: "Grade 6", href: "https://drive.google.com/drive/folders/1-LqhQpqqUdVPvzkB7rzE3w8oQ6z4Gksv?usp=drive_link" }
+        ]
+      },
+      {
+        key: "sat", label: "SAT Stream · Grades 7–12", tone: "violet", icon: "graduation",
+        desc: "American Diploma · SAT Section",
+        folders: [
+          { label: "Grade 7", href: "https://drive.google.com/drive/folders/1IzvW2spfdiNwImvETabEtOMenh1meKS5?usp=drive_link" },
+          { label: "Grade 8", href: "https://drive.google.com/drive/folders/1u-RU7hAt8VjBdjWv4PmdixpOifredf63?usp=drive_link" },
+          { label: "Grade 9 SAT", href: "https://drive.google.com/drive/folders/1h9lnY7FKzoW3XiuHEuIb5lBKP_xrwTHh?usp=drive_link" },
+          { label: "Grade 10 SAT", href: "https://drive.google.com/drive/folders/18dKMbwpb7ggjpS9ziPYQs7PUS2jrMSZS?usp=drive_link" },
+          { label: "Grade 11 SAT", href: "https://drive.google.com/drive/folders/18XMgKNl5LIJWDTvcmi9wgUe5D0LdKUTI?usp=drive_link" },
+          { label: "Grade 12 SAT", href: "https://drive.google.com/drive/folders/15o9AnwI_W0GksViJdqVs4kBaL3596AF3?usp=drive_link" }
+        ]
+      },
+      {
+        key: "igcse", label: "IGCSE Stream · Grades 9–12", tone: "emerald", icon: "bookOpen",
+        desc: "British Diploma · IGCSE & AS/A2",
+        folders: [
+          { label: "Grade 9 IG", href: "https://drive.google.com/drive/folders/1zgbML_15hBMGlLNKmY987ck7xwo5isR8?usp=drive_link" },
+          { label: "Grade 10 IG", href: "https://drive.google.com/drive/folders/18IsoG2nIQYk30PRX7z4kiHodjI0lhYqg?usp=drive_link" },
+          { label: "Grade 11 IG", href: "https://drive.google.com/drive/folders/1OnbopUjV6e_NIbGUF4fxoco13o8GaQje?usp=drive_link" },
+          { label: "Grade 12 IG", href: "https://drive.google.com/drive/folders/1EGBzmuJpI5pFeiMFtK6cILnTaPTKNGim?usp=drive_link" }
+        ]
+      }
+    ]
+  }
+};
