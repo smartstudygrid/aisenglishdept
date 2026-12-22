@@ -128,6 +128,11 @@ window.AIS_DATA = {
 
       /* ------------------------ ASSESSMENT ------------------------ */
       {
+        title: "Exam", cat: "assessment", tone: "rose", icon: "graduation",
+        desc: "Exam tools and marks, including Pre-Myais-Marks.",
+        route: "exam", keywords: "exam pre myais marks assessment"
+      },
+      {
         title: "Semester 1 Final Exam", cat: "assessment", tone: "rose", icon: "fileText",
         desc: "Final exam papers and resources for Semester 1.",
         href: "https://smartstudygrid.github.io/Semester1-Final-Exam-2026/",

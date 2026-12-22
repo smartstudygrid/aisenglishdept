@@ -575,6 +575,15 @@ button { cursor: pointer; }
 .dept-banner span { display: grid; color: var(--blue); }
 .dept-banner .icon { width: 18px; height: 18px; }
 
+/* --- Exam page tool panel --- */
+.exam-panel { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px 28px; max-width: 760px; padding: 26px 28px; }
+.exam-panel::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--tone-grad); }
+.exam-panel-copy { min-width: 0; }
+.exam-panel-copy .kicker { color: var(--tone-dark); }
+.exam-panel-copy h2 { margin: 6px 0 5px; font-size: clamp(1.35rem, 2.2vw, 1.7rem); font-weight: 800; line-height: 1.15; letter-spacing: -.03em; color: var(--navy-950); }
+.exam-panel-copy p { margin: 0; max-width: 430px; font-size: .88rem; line-height: 1.6; color: #556a84; }
+.exam-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
 /* ---------------------------------------------------------------------
    7. CO-CURRICULARS & TUTORIALS
    --------------------------------------------------------------------- */
@@ -1152,6 +1161,9 @@ body.modal-open { overflow: hidden; }
   .tile-launch .tile-icon { width: 34px; height: 34px; border-radius: 10px; }
   .tile-launch .tile-icon .icon { width: 17px; height: 17px; }
   .tile-launch .tile-title { font-size: .83rem; }
+  .exam-panel { padding: 22px 20px; }
+  .exam-actions { width: 100%; }
+  .exam-actions .btn { width: 100%; justify-content: center; }
 }
 
 @media (max-width: 480px) {

@@ -69,7 +69,7 @@ Tiles are plain objects in a list. Find the right list, copy an existing entry a
 
 | Where the tile appears | File → property |
 | --- | --- |
-| Home page (23 launchpad buttons, ordered by category) | `js/data.js` → `home.tiles` |
+| Home page (24 launchpad buttons, ordered by category) | `js/data.js` → `home.tiles` |
 | Home hero text, search placeholder and "Popular" tags | `js/data.js` → `home.hero` |
 | Home category chips | `js/data.js` → `home.categories` |
 | Resources page (18 links) | `js/data.js` → `resources.tiles` |
@@ -126,6 +126,8 @@ All of these lists live in `js/data-pages.js`:
 - `coCurriculars.activities` - activity cards; the Spelling Bee card links to the
   `spellingBee` modal and to the Spelling Bee 2026 programme & registration page via its
   optional `link: { label, href }`.
+- `exam.links` - the buttons on the Exam page (`label`, `href`, optional `icon`); each opens
+  in a new tab.
 - `tutorials.steps` — the six Exam Creator tutorial steps (`title`, `blurb`, `embed`).
 - `pages.<route>` — the heading block (`eyebrow`, `title`, `desc`) shown at the top of each
   page.
@@ -184,8 +186,9 @@ entry, rename it and then use that name in any `icon:` field.
 
 | Route | Page | Rendered by (`js/app.js`) |
 | --- | --- | --- |
-| `#/home` | Home — single-screen launchpad: short hero, search, category chips, 23 link buttons | `renderHome` |
+| `#/home` | Home — single-screen launchpad: short hero, search, category chips, 24 link buttons | `renderHome` |
 | `#/resources` | Resources — 18 tiles in five groups | `renderResources` |
+| `#/exam` | Exam — Pre-Myais-Marks tool button | `renderExam` |
 | `#/tasks` | Tasks — baseline test callout + embedded Task Tracker | `renderTasks` |
 | `#/gdrive` | G Drive — shared Google Drive folders | `renderGDrive` |
 | `#/weekly-tasks` | Weekly Tasks — audio player, poster, 4 task cards | `renderWeeklyTasks` |
@@ -215,7 +218,7 @@ entry, rename it and then use that name in any `icon:` field.
   trapped inside the dialog and restored when it closes.
 - **Single-screen Home** — the Home page is built as a compact launchpad so it fits one
   desktop screen without scrolling (hero with a one-line description, search and popular
-  tags beside it, then one flat grid of 23 category-coloured link buttons, 6 per row on
+  tags beside it, then one flat grid of 24 category-coloured link buttons, 6 per row on
   desktop). It narrows to 5 / 4 / 3 / 2 / 1 columns on smaller screens. Weekly Tasks, Grade
   Leaders and Co-Curriculars are reached through their Home buttons (and the menu) instead
   of large preview boards; their full pages are unchanged.
@@ -225,7 +228,7 @@ entry, rename it and then use that name in any `icon:` field.
   single-column on tablets and phones.
 - **Home search** — filters the Home buttons live across title, description, keywords and
   category; combines with the category chips; shows a friendly empty state with
-  "Clear filters" and a "Showing X of 23 links" counter.
+  "Clear filters" and a "Showing X of 24 links" counter.
 - **Weekly Tasks audio** — custom play/pause button, seek bar, elapsed/total time and speed
   cycling (1× → 1.25× → 1.5× → 0.75×).
 - **Posters** — the Weekly Tasks and Grade Leaders posters open in a full-size lightbox.

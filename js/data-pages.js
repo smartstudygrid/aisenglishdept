@@ -12,6 +12,10 @@ Object.assign(window.AIS_DATA, {
       kicker: "Teaching toolkit", title: "Resources", tone: "blue", icon: "grid",
       desc: "Every tool, tutorial and download the English Department uses — organised into one tidy library."
     },
+    exam: {
+      kicker: "Assessment", title: "Exam", tone: "rose", icon: "graduation",
+      desc: "Exam tools and marks resources for the English Department."
+    },
     gdrive: {
       kicker: "Shared folders", title: "G Drive", tone: "emerald", icon: "folder",
       desc: "Grade-level Google Drive folders for the English Department. Choose a grade to open its folder in a new tab."
@@ -48,6 +52,17 @@ Object.assign(window.AIS_DATA, {
       kicker: "Planning tool", title: "Tasks", tone: "blue", icon: "listChecks",
       desc: "Your live AIS Calendar Task Tracker. See what is due, what is next and what needs attention."
     }
+  },
+
+  /* ---------------------------------------------------------------
+     EXAM
+     --------------------------------------------------------------- */
+  exam: {
+    title: "Pre-Myais-Marks",
+    note: "Open the Pre-Myais-Marks page in a new tab.",
+    links: [
+      { label: "Pre-Myais-Marks", href: "https://smartstudygrid.github.io/Pre-myais-marks/", icon: "chart" }
+    ]
   },
 
   /* ---------------------------------------------------------------

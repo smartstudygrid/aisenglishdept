@@ -120,7 +120,7 @@
   }
 
   /* ---------- app state & routes ---------- */
-  var ROUTES = ["home", "resources", "tasks", "gdrive", "weekly-tasks", "grade-leaders", "co-curriculars", "exam-creator-tutorials", "timetable", "suggestion", "pd-attendance", "admin"];
+  var ROUTES = ["home", "resources", "exam", "tasks", "gdrive", "weekly-tasks", "grade-leaders", "co-curriculars", "exam-creator-tutorials", "timetable", "suggestion", "pd-attendance", "admin"];
   var state = { route: "home", filter: { query: "", cat: "all" }, tutorial: 0, lastFocus: null };
 
   function parseRoute() {
@@ -388,6 +388,29 @@
           '<div class="side-note">' + icon("info") + "<p>Links open in a new tab. Video tutorials play right here on the page.</p></div>" +
         "</aside>" +
         '<div class="category-stack">' + stack + "</div>" +
+      "</div></section>";
+  }
+
+  /* =====================================================================
+     EXAM
+     ===================================================================== */
+  function renderExam() {
+    var e = D.exam;
+    var links = e.links.map(function (l) {
+      return '<a class="btn btn-primary" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' +
+        icon(l.icon || "link") + "<span>" + esc(l.label) + "</span>" + icon("arrowUpRight") + "</a>";
+    }).join("");
+
+    return pageHero(D.pages.exam) +
+      '<section class="section section-tight"><div class="container">' +
+        '<div class="exam-panel panel tone-rose">' +
+          '<div class="exam-panel-copy">' +
+            '<span class="kicker">Exam tool</span>' +
+            "<h2>" + esc(e.title) + "</h2>" +
+            "<p>" + esc(e.note) + "</p>" +
+          "</div>" +
+          '<div class="exam-actions">' + links + "</div>" +
+        "</div>" +
       "</div></section>";
   }
 
@@ -1109,6 +1132,7 @@
     switch (route) {
       case "home": html = renderHome(); break;
       case "resources": html = renderResources(); break;
+      case "exam": html = renderExam(); break;
       case "gdrive": html = renderGDrive(); break;
       case "weekly-tasks": html = renderWeeklyTasks(); break;
       case "grade-leaders": html = renderGradeLeaders(); break;
