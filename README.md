@@ -9,9 +9,9 @@ published straight from the root of this repository.
 - **Keep `CNAME`:** the `CNAME` file at the repository root (`aisenglish.com`) connects
   GitHub Pages to the custom domain. If it is deleted or renamed, the site stops loading at
   aisenglish.com.
-- **Everything is local** except the content that is intentionally embedded from other
-  sites (MEGA videos/tutorials, Google Drive folders, Google Forms, EduPage timetable,
-  the live task tracker and the Plus Jakarta Sans webfont), which need an internet
+- **Everything is local** except the external content the dashboard links to or plays:
+  MEGA videos/tutorials, Google Drive folders, Google Forms, the EduPage timetable, the
+  live Task Tracker app and the Plus Jakarta Sans webfont. These need an internet
   connection.
 
 ---
@@ -20,11 +20,11 @@ published straight from the root of this repository.
 
 | How | Good for | Notes |
 | --- | --- | --- |
-| Double-click `index.html` | Quick edits to text, links, colours, layout | Works straight from disk (`file://`). A few embeds (MEGA, Google, the live task tracker) may refuse to load from a local file, and the task-tracker auto-height falls back to a fixed height. |
-| Any static server, e.g. `npx serve .` or VS Code "Live Server" | Checking embeds, audio and the task tracker exactly as they behave online | Open `http://localhost:<port>/`. |
+| Double-click `index.html` | Quick edits to text, links, colours, layout | Works straight from disk (`file://`). MEGA videos on the Videos page may refuse to load from a local file; external links (Google Drive, EduPage, the Task Tracker) open in a new tab as usual. |
+| Any static server, e.g. `npx serve .` or VS Code "Live Server" | Checking the Videos page, audio and the Task Tracker exactly as they behave online | Open `http://localhost:<port>/`. |
 
 The site is a single page with hash routes, so every page is reachable directly, e.g.
-`index.html#/resources`, `#/weekly-tasks`, `#/admin`. Unknown routes show the
+`index.html#/resources`, `#/more`, `#/weekly-tasks`, `#/admin`. Unknown routes show the
 friendly "Page not found" page.
 
 ---
@@ -39,21 +39,24 @@ aisenglishdept/  (repository root = the live website)
 ├── css/
 │   └── styles.css              All styling (tokens → components → responsive → reduced motion)
 ├── js/
-│   ├── data.js                 CONTENT: site info, navigation, Home, Resources, G Drive
-│   ├── data-pages.js           CONTENT: page headers, weekly tasks, grade leaders,
-│   │                           co-curriculars, tutorials, videos, posters, pop-ups,
-│   │                           timetable, PD attendance, tasks, suggestion form
+│   ├── data.js                 CONTENT: site info, navigation, Home, More, Resources, G Drive
+│   ├── data-pages.js           CONTENT: page headers, Exam links, weekly tasks, grade
+│   │                           leaders, co-curriculars, video library (videos + Exam
+│   │                           Creator tutorials), posters, pop-ups, timetable,
+│   │                           PD attendance, tasks, suggestion form
 │   ├── data-admin.js           CONTENT: admin password, lock-screen text, admin link groups
-│   └── app.js                  ENGINE: routing, rendering, search, modals, audio player,
-│                               admin lock, visit counter (you rarely need to edit this)
+│   └── app.js                  ENGINE: routing, rendering, launch grids, search, modals,
+│                               audio player, admin lock, visit counter, layout height
+│                               variables (you rarely need to edit this)
 └── assets/
     ├── img/                    ais-logo.png, tadrees-logo.png, weekly-tasks-poster.jpg,
     │                           grade-leaders-poster.jpg, attendance-qr.png
     ├── audio/
     │   └── weekly-tasks.mp3    Audio played on the Weekly Tasks page
     └── apps/
-        └── task-tracker.html   Embedded "AIS Calendar Task Tracker" (loads its data live
-                                from smartstudygrid.github.io/aiscalendar26-27; needs internet)
+        └── task-tracker.html   "AIS Calendar Task Tracker" app, opened from the Tasks page
+                                in a new tab (loads its data live from
+                                smartstudygrid.github.io/aiscalendar26-27; needs internet)
 ```
 
 **Rule of thumb:** change words, links, colours and lists in `js/data*.js` (or replace files
@@ -69,12 +72,16 @@ Tiles are plain objects in a list. Find the right list, copy an existing entry a
 
 | Where the tile appears | File → property |
 | --- | --- |
-| Home page (24 launchpad buttons, ordered by category) | `js/data.js` → `home.tiles` |
+| Home page (20 launchpad buttons, ordered by category) | `js/data.js` → `home.tiles` |
 | Home hero text, search placeholder and "Popular" tags | `js/data.js` → `home.hero` |
 | Home category chips | `js/data.js` → `home.categories` |
-| Resources page (18 links) | `js/data.js` → `resources.tiles` |
-| G Drive page (folder cards) | `js/data.js` → `gdrive.groups[].folders` |
-| Admin page (locked area) | `js/data-admin.js` → `admin.groups[].tiles` |
+| More page (6 shortcut buttons) | `js/data.js` → `more.tiles` |
+| Resources page (16 launch buttons) | `js/data.js` → `resources.tiles` |
+| G Drive page (13 folder buttons) | `js/data.js` → `gdrive.groups[].folders` |
+| Exam page (7 exam tool buttons) | `js/data-pages.js` → `exam.links` |
+| Videos page (2 dashboard videos + 6 Exam Creator tutorials) | `js/data-pages.js` → `videos.list`, `tutorials.steps` |
+| Weekly Tasks / Grade Leaders / Co-Curriculars buttons | `js/data-pages.js` → `weeklyTasks.tasks`, `gradeLeaders.groups`, `coCurriculars.activities` |
+| Admin page (17 buttons in 3 groups, locked area) | `js/data-admin.js` → `admin.groups[].tiles` |
 
 A tile looks like this:
 
@@ -90,47 +97,82 @@ A tile looks like this:
 }
 ```
 
-How a Home button uses these fields: `title` is the button label, `cat` sets its position and
-colour (tiles are grouped in the order of `home.categories`), and `desc` is used as the hover
-tooltip (`title` attribute) and as searchable text — it is not printed on the compact Home
-buttons. On other pages (Resources, Admin) tiles are full cards, so `desc` is visible there.
+How a tile uses these fields: `title` is the button label, `cat` sets its position, category
+filter and colour on category-filtered screens (Home tiles are grouped in the order of
+`home.categories`), and `desc` is used as the hover tooltip (`title` attribute) and as
+searchable text. Every page now uses the compact Home-style launch buttons, so `desc` is
+not printed on them — except the two large single-button screens (Time Table and Suggestion
+Form), which show it under the label.
 
 Instead of `href`, a tile can do one of these:
 
 - `route: "resources"` — opens another page of the dashboard (any route name from the list
-  in section 5).
-- `action: "video", arg: "overview"` — opens a video pop-up defined in
-  `js/data-pages.js` → `videos`.
+  in section 4).
 - `action: "modal", arg: "timing"` — opens an info pop-up defined in
-  `js/data-pages.js` → `modals` (e.g. `timing`, `cognia`, `spellingBee`).
+  `js/data-pages.js` → `modals` (e.g. `timing`, `cognia`, `baseline`, `spellingBee`).
+- `action: "lightbox", arg: "weekly"` — opens a poster in the full-size lightbox
+  (`js/data-pages.js` → `images`).
 - `disabled: true` — card is shown greyed out as "Not linked yet" and is not clickable.
+
+The compact list screens also generate buttons with `action: "weekly-task"` (Weekly Tasks),
+`"leaders-group"` (Grade Leaders) and `"activity"` (Co-Curriculars); each opens a detail
+pop-up built from the matching entry in `js/data-pages.js`.
 
 To remove a link, delete its whole `{ ... }` block (mind the commas between blocks).
 
-### Pop-ups (`modals` and `videos`)
+### Pop-ups (`modals`)
 
 - `js/data-pages.js` → `modals`: the Lesson Timing options, Cognia evidence links, Baseline
   Test format and Spelling Bee lists. Each has `title`, `kicker`, `lead`, an `icon`/`tone`
   and an `options`/`links` list (or custom fields such as `sections`, `send`, `examples`).
-- `js/data-pages.js` → `videos`: MEGA embeds (`embed` URL), titles and descriptions for
-  1-Minute Overview, StudySync and Import Marks.
+- Detail pop-ups for Co-Curricular activities, Weekly Task steps and Grade Leader groups
+  are generated automatically from their lists below (no extra pop-up content needed).
 
-### Weekly Tasks, Grade Leaders, Co-Curriculars, Tutorials
+### Videos library
+
+Every video lives on one page, `#/videos`, and plays embedded on that page — there are no
+video pop-ups and no separate tutorial page.
+
+- `js/data-pages.js` → `videos.list`: dashboard videos (StudySync + Gemini, Import Marks
+  to Schoology Gradebook). Each entry has `title`, `tone`, `icon`, `desc` and `embed`
+  (the MEGA embed URL).
+- `js/data-pages.js` → `tutorials.steps`: the six Exam Creator tutorial steps (`n`, `title`,
+  `icon`, `desc`, `embed`).
+- `js/data-pages.js` → `pages.videos`: the page heading for the Videos screen.
+- The Videos page sidebar groups the buttons under "Dashboard videos" (2) and "Exam Creator
+  tutorials" (6). Selecting a button swaps the embedded player, badge, title and
+  description without leaving the page.
+- The separate 1-Minute Overview video and the old video tiles/pop-ups on Home and Resources
+  were removed.
+- `#/exam-creator-tutorials` is kept as an alias route: it opens the Videos page with the
+  first Exam Creator tutorial selected, so the Exam page's "Exam Creator Tutorials" button
+  keeps working.
+
+### Weekly Tasks, Grade Leaders, Co-Curriculars, Videos
 
 All of these lists live in `js/data-pages.js`:
 
-- `weeklyTasks.tasks` — Weekly Task 1–4 cards; `weeklyTasks.audio` / `.poster` point at the
-  audio and poster files.
-- `gradeLeaders.groups` — the three leader groups, with each leader's `name`, `role`,
-  `initials`, `tone` and optional `note`.
-- `coCurriculars.activities` - activity cards; the Spelling Bee card links to the
-  `spellingBee` modal and to the Spelling Bee 2026 programme & registration page via its
-  optional `link: { label, href }`.
-- `exam.links` - the buttons on the Exam page (`label`, `href`, optional `icon`); each opens
-  in a new tab.
-- `tutorials.steps` — the six Exam Creator tutorial steps (`title`, `blurb`, `embed`).
-- `pages.<route>` — the heading block (`eyebrow`, `title`, `desc`) shown at the top of each
-  page.
+- `weeklyTasks.tasks` — Weekly Task 1–4 buttons (`title`, `n`, `when`, `points`, `tone`,
+  `icon`); selecting one opens a pop-up with its day and checklist. `weeklyTasks.audio` /
+  `.poster` point at the audio and poster files.
+- `gradeLeaders.groups` — the three leader groups (`label`, `desc`, `tone`, `icon`,
+  `leaders`); each group is a button that opens a pop-up listing its leaders, and the
+  poster is a separate button.
+- `coCurriculars.activities` — the 7 activity buttons (`n`, `title`, `desc`, `tone`,
+  `icon`). Each opens a detail pop-up; the Spelling Bee card also has `modal: "spellingBee"`
+  (Spelling Bee lists) and an optional `link: { label, href }` to the Spelling Bee 2026
+  programme & registration page.
+- `exam.links` — the 7 buttons on the Exam page: Pre-Myais-Marks, Semester 1 Final Exam,
+  Mid Term Schedule, Exam Creator, Bubble Sheet (Exam), Baseline Test and Exam Creator
+  Tutorials. Each entry has `label`, `desc`, `tone`, `icon` and either `href` (opens in a
+  new tab) or `route` (Exam Creator Tutorials opens the Videos page with the first tutorial
+  selected).
+- `tutorials.steps` — the six Exam Creator tutorial steps (`n`, `title`, `icon`, `desc`,
+  `embed`) shown in the Videos page sidebar.
+- `videos.list` — the two dashboard videos (`title`, `tone`, `icon`, `desc`, `embed`)
+  shown in the Videos page sidebar.
+- `pages.<route>` — the compact page heading block (`kicker`, `title`, `desc`, `tone`,
+  `icon`) shown at the top of each page.
 
 ### Replacing images, posters or audio
 
@@ -159,20 +201,26 @@ password: "2358",
 
 The admin area unlocks for the current browser tab only (stored in `sessionStorage`), so
 closing the tab or clicking **Lock admin** re-locks it. The password is checked in the
-browser, so treat it as a simple staff gate, not high-security protection. The lock-screen
-and "Access Denied" wording are also in that file (`admin.gate` and `admin.denied`).
+browser, so treat it as a simple staff gate, not high-security protection. The lock screen
+is a compact light card beside a dark summary panel that previews the admin groups; its
+wording and the "Access Denied" message are also in that file (`admin.gate` and
+`admin.denied`).
 
 ### Colours, fonts and overall look
 
 Open `css/styles.css`; the first section (`:root` and `.tone-*`) holds every colour and the
 font stack:
 
-- `--navy-900` / `--navy-800` — dark header, footer and hero background
+- `--navy-900` / `--navy-800` — dark footer, admin gate side panel and text headings
 - `--blue` / `--gold` — primary accent and highlight
 - `--bg`, `--surface`, `--line`, `--ink`, `--muted` — page background, cards, borders, text
 - `--font` — the font stack (Plus Jakarta Sans is loaded from Google Fonts in `index.html`;
   the fallback is Segoe UI / system fonts, so the site still looks fine offline)
 - `.tone-blue` … `.tone-slate` — the per-card colour themes
+
+The compact Home-style screens live in section **9b. COMPACT BUTTON SCREENS** of
+`css/styles.css`, with their responsive overrides (including the short-desktop footer
+rules) kept at the end of the responsive section so they win over the older page styles.
 
 ### Add an icon
 
@@ -184,30 +232,39 @@ entry, rename it and then use that name in any `icon:` field.
 
 ## 4. Pages / routes
 
+All pages are compact, Home-style button screens that fit one desktop screen without
+scrolling. Every non-Home page starts with the light `.page-head` strip instead of the old
+dark hero, and its buttons use the shared `.tile-grid-launch` grid (with optional category
+filter chips and a live "Showing X of Y" count).
+
 | Route | Page | Rendered by (`js/app.js`) |
 | --- | --- | --- |
-| `#/home` | Home — single-screen launchpad: short hero, search, category chips, 24 link buttons | `renderHome` |
-| `#/resources` | Resources — 18 tiles in five groups | `renderResources` |
-| `#/exam` | Exam — Pre-Myais-Marks tool button | `renderExam` |
-| `#/tasks` | Tasks — baseline test callout + embedded Task Tracker | `renderTasks` |
-| `#/gdrive` | G Drive — shared Google Drive folders | `renderGDrive` |
-| `#/weekly-tasks` | Weekly Tasks — audio player, poster, 4 task cards | `renderWeeklyTasks` |
-| `#/grade-leaders` | Grade Leaders — poster + 3 groups of leaders | `renderGradeLeaders` |
-| `#/co-curriculars` | Co-Curriculars — 7 activity cards | `renderCoCurriculars` |
-| `#/exam-creator-tutorials` | Exam Creator Tutorials — 6-step video switcher | `renderTutorials` |
-| `#/timetable` | Time Table — embedded EduPage timetable | `renderTimetable` |
-| `#/suggestion` | Suggestion Form — embedded Google Form | `renderSuggestion` |
-| `#/pd-attendance` | PD Attendance — QR code + instructions | `renderPdAttendance` |
-| `#/admin` | Admin Area — password gate, then Important Links | `renderAdminGate` / `renderAdminPage` |
+| `#/home` | Home — single-screen launchpad: short hero, search, category chips, 20 link buttons (incl. **More**) | `renderHome` |
+| `#/resources` | Resources — 16 launch buttons with 3 category filter chips + live count | `renderResources` |
+| `#/exam` | Exam — all 7 exam tools: Pre-Myais-Marks, Semester 1 Final Exam, Mid Term Schedule, Exam Creator, Bubble Sheet (Exam), Baseline Test, Exam Creator Tutorials (opens the Videos page with the first tutorial selected) | `renderExam` |
+| `#/more` | More — 6 shortcut buttons for the header More items (Co-Curriculars, Videos, Time Table, PD Attendance, Suggestion Form, Admin Area) | `renderMore` |
+| `#/tasks` | Tasks — update callout + 3 buttons: Open Task Tracker (new tab), Baseline Test Format (new tab), What is the Baseline Test? (pop-up) | `renderTasks` |
+| `#/gdrive` | G Drive — 13 folder buttons with 3 grade filter chips + live count | `renderGDrive` |
+| `#/weekly-tasks` | Weekly Tasks — audio player, poster button, 4 task buttons (each opens a pop-up) | `renderWeeklyTasks` |
+| `#/grade-leaders` | Grade Leaders — 3 group buttons (each opens a pop-up) + poster button | `renderGradeLeaders` |
+| `#/co-curriculars` | Co-Curriculars — 7 activity buttons (each opens a pop-up) | `renderCoCurriculars` |
+| `#/videos` | Videos — one in-page video library: 8 sidebar buttons (2 dashboard videos + 6 Exam Creator tutorials) switching the embedded MEGA player | `renderVideos` |
+| `#/exam-creator-tutorials` | Alias for `#/videos` — opens the Videos page with the first Exam Creator tutorial selected | `renderVideos` via `resolveRoute` |
+| `#/timetable` | Time Table — single launch button opening the EduPage timetable in a new tab | `renderTimetable` |
+| `#/suggestion` | Suggestion Form — single launch button opening the Google Form in a new tab | `renderSuggestion` |
+| `#/pd-attendance` | PD Attendance — compact two-column QR code + instructions | `renderPdAttendance` |
+| `#/admin` | Admin Area — compact password gate, then Important Links (17 buttons in 3 groups with filter chips) | `renderAdminGate` / `renderAdminPage` |
 | anything else | "Page not found" | `renderNotFound` |
 
 ### Adding a new page (for a developer / future agent)
 
 1. Add `pages.<route>` content to `js/data-pages.js` (and any list it needs).
-2. Add a `render<Name>()` function in `js/app.js` returning an HTML string.
-3. Add the route to `ROUTES` (≈ line 123), the `switch (state.route)` render map
-   (≈ line 1150) and `pageTitle()` (≈ line 1136), and add a link to `D.nav.primary` or
-   `D.nav.more` in `js/data.js` (and its page header in `data-pages.js` → `pages`).
+2. Add a `render<Name>()` function in `js/app.js` returning an HTML string; reuse
+   `pageHead(…)`, `screenSection(…)` and `launchGrid({ key, tiles, cats, gridClass, noun })`
+   so the new screen automatically matches the compact button style.
+3. Add the route to `ROUTES`, the `switch (state.route)` render map and `pageTitle()` in
+   `js/app.js`, and add a link to `D.nav.primary` or `D.nav.more` in `js/data.js` (and its
+   page header in `data-pages.js` → `pages`).
 4. Add any new icons to `ICONS`; reuse existing CSS classes where possible.
 
 ---
@@ -215,29 +272,57 @@ entry, rename it and then use that name in any `icon:` field.
 ## 5. Behaviour notes
 
 - **Popup dialogs** — close with `×`, `Esc`, or by clicking the dark backdrop; focus is
-  trapped inside the dialog and restored when it closes.
-- **Single-screen Home** — the Home page is built as a compact launchpad so it fits one
-  desktop screen without scrolling (hero with a one-line description, search and popular
-  tags beside it, then one flat grid of 24 category-coloured link buttons, 6 per row on
-  desktop). It narrows to 5 / 4 / 3 / 2 / 1 columns on smaller screens. Weekly Tasks, Grade
-  Leaders and Co-Curriculars are reached through their Home buttons (and the menu) instead
-  of large preview boards; their full pages are unchanged.
-- **Footer** — deliberately compact: brand, a one-line description, the visit counter, the
-  partner mark and the bookmark note. It does not repeat the navigation links, since the
-  header, mobile menu and the Home launchpad already cover every page; the layout is
+  trapped inside the dialog and restored when it closes. Activity, Weekly Task and Grade
+  Leader details open in these pop-ups, so the screens behind them stay uncluttered.
+- **Compact, Home-style screens (no desktop scrolling)** — every route is a one-screen
+  button page. Home has a short hero (one-line description, search and popular tags beside
+  it) and one flat grid of 20 category-coloured link buttons (6 per row on desktop). Every
+  other page starts with the light `.page-head` strip and uses the shared launch grid
+  (5 / 4 / 3 columns depending on the page, narrowing on tablets and phones). Detail
+  content that used to sit on the page — weekly task steps, grade leader groups,
+  co-curricular write-ups, Spelling Bee links — now lives in pop-ups.
+- **More screen** — the Home **More** button opens `#/more`, which collects the header
+  More-menu items as large shortcut buttons: Co-Curriculars, Videos, Time Table, PD
+  Attendance, Suggestion Form and Admin Area. All of these are routed pages. The header
+  More button is highlighted on `#/more`, `#/videos` and all other More routes.
+- **Exam page** — every exam-related item is collected here: Pre-Myais-Marks, Semester 1
+  Final Exam, Mid Term Schedule, Exam Creator, Bubble Sheet (Exam), Baseline Test and
+  Exam Creator Tutorials. The first six open in a new tab; the tutorials button opens the
+  Videos page with the first Exam Creator tutorial selected. These exam tiles were removed
+  from the Home grid; Attendance stays on Home.
+- **Resources, G Drive and Admin filters** — category chips above the launch grid filter
+  the buttons instantly, show the active chip, and update a live "Showing X of Y" count.
+  Resources has three categories (Exams & Vocabulary, Planning & Classroom, Grades &
+  Schoology); its old Video Tutorials category was removed because all videos now live on
+  the Videos page.
+- **Footer** — deliberately compact and it does not repeat the navigation links. At normal
+  desktop heights it shows the brand, one-line description, visit counter, partner mark,
+  bookmark note and copyright row. On shorter desktop viewports it tightens (≤ 745px tall)
+  or collapses to a slim strip with brand, visit counter/partner mark and copyright
+  (≤ 700px tall), so the button screens still fit without scrolling. The layout is
   single-column on tablets and phones.
 - **Home search** — filters the Home buttons live across title, description, keywords and
   category; combines with the category chips; shows a friendly empty state with
-  "Clear filters" and a "Showing X of 24 links" counter.
+  "Clear filters" and a "Showing X of 20 links" counter.
 - **Weekly Tasks audio** — custom play/pause button, seek bar, elapsed/total time and speed
   cycling (1× → 1.25× → 1.5× → 0.75×).
-- **Posters** — the Weekly Tasks and Grade Leaders posters open in a full-size lightbox.
-- **Exam Creator Tutorials** — the six steps switch the embedded video and update the badge
-  and caption without leaving the page.
-- **Task Tracker** — `assets/apps/task-tracker.html` is the original embedded web object
+- **Posters** — the Weekly Tasks and Grade Leaders posters each have a poster button that
+  opens the full-size lightbox.
+- **Videos library** — `#/videos` is the single home for every video. The left sidebar
+  lists 8 buttons in two labelled groups: 2 dashboard videos (StudySync + Gemini, Import
+  Marks to Schoology Gradebook) and 6 Exam Creator tutorials. Selecting a button swaps the
+  embedded MEGA player, badge, title and description on the same page; videos never open in
+  pop-ups. The old 1-Minute Overview video is gone. On desktop the sidebar descriptions are
+  hidden and the list tightens on short screens so all 8 buttons fit; a CSS `--app-h` height
+  variable (updated by `updateLayoutVars()` from the real header/footer heights) flexes the
+  player so the whole screen fits the viewport without page scrolling. On narrower screens
+  the buttons wrap into a two-column grid above the player. `#/exam-creator-tutorials` is
+  an alias that opens the same page with the first tutorial selected.
+- **Task Tracker** — `assets/apps/task-tracker.html` is the AIS Calendar Task Tracker app
   copied from the Storyline export. It fetches the live checklist from
   `https://smartstudygrid.github.io/aiscalendar26-27/` (with a bundled fallback snapshot)
-  and therefore needs internet access. The Tasks page auto-sizes the iframe to its content.
+  and therefore needs internet access. On the Tasks page the **Open Task Tracker** button
+  opens it in a new tab (it is no longer embedded in an iframe).
 - **Visit counter** — stored in `localStorage` under `ais_dashboard_visits` and counts once
   per browser session. To reset it, remove that key in DevTools
   (Application → Local Storage).
@@ -273,5 +358,8 @@ The site is 100% static and this repository is the website. GitHub Pages serves 
   `index.html`, `analytics-frame.html`, `meta.xml`) was removed from the site and remains
   only in earlier git history if it is ever needed.
 
-Before publishing, spot-check in a browser: Home search, a tile from each section, the
-Weekly Tasks audio, one MEGA video, and the Admin lock (`#/admin`).
+Before publishing, spot-check in a browser: Home search and category chips, the **More**
+button, the Exam page (all 7 tools), the Resources/GDrive/Admin filter chips, a tile from
+each section, Weekly Tasks audio and a task pop-up, the Videos sidebar switcher (dashboard
+and tutorial videos), the Exam Creator Tutorials alias, and the Admin lock/unlock
+(`#/admin`, password in `js/data-admin.js`).

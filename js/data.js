@@ -12,7 +12,7 @@
    • Tile target (use ONE of these):
        href: "https://…"            opens an external site in a new tab
        route: "resources"           opens a page inside this dashboard
-       action: "video", arg: "…"    opens a pop-up (see videos / modals)
+       action: "modal", arg: "…"    opens a pop-up (see modals)
        disabled: true               shown as "Not linked yet"
    • tone: blue | rose | teal | amber | violet | emerald | indigo | slate
    • icon: any name from the ICONS map in js/app.js
@@ -48,11 +48,10 @@ window.AIS_DATA = {
     ],
     more: [
       { label: "Co-Curriculars", route: "co-curriculars", icon: "star" },
-      { label: "Exam Creator Tutorials", route: "exam-creator-tutorials", icon: "playCircle" },
+      { label: "Videos", route: "videos", icon: "playCircle" },
       { label: "Time Table", route: "timetable", icon: "calendarClock" },
       { label: "PD Attendance", route: "pd-attendance", icon: "qrCode" },
       { label: "Suggestion Form", route: "suggestion", icon: "messageSquare" },
-      { label: "1-Minute Overview", action: "video", arg: "overview", icon: "film" },
       { divider: true },
       { label: "Admin Area", route: "admin", icon: "lock" }
     ]
@@ -72,7 +71,7 @@ window.AIS_DATA = {
       titleAccent: "Dashboard",
       description: "Every tool, exam resource and department link — one click away.",
       searchPlaceholder: "Search links, tools and pages…",
-      popular: ["Resources", "Weekly Tasks", "Exam Creator", "Spelling Bee", "Admin"]
+      popular: ["Resources", "Weekly Tasks", "Exam", "Spelling Bee", "Admin"]
     },
     categories: [
       { key: "planning",   label: "Planning",       tone: "blue",  icon: "compass" },
@@ -129,38 +128,8 @@ window.AIS_DATA = {
       /* ------------------------ ASSESSMENT ------------------------ */
       {
         title: "Exam", cat: "assessment", tone: "rose", icon: "graduation",
-        desc: "Exam tools and marks, including Pre-Myais-Marks.",
-        route: "exam", keywords: "exam pre myais marks assessment"
-      },
-      {
-        title: "Semester 1 Final Exam", cat: "assessment", tone: "rose", icon: "fileText",
-        desc: "Final exam papers and resources for Semester 1.",
-        href: "https://smartstudygrid.github.io/Semester1-Final-Exam-2026/",
-        keywords: "final exam semester 1 papers"
-      },
-      {
-        title: "Mid Term Schedule", cat: "assessment", tone: "rose", icon: "clock",
-        desc: "Mid-term exam timetable by grade.",
-        href: "https://smartstudygrid.github.io/mid-term-2026/#g489us",
-        keywords: "midterm mid term schedule timetable exam"
-      },
-      {
-        title: "Exam Creator", cat: "assessment", tone: "rose", icon: "filePlus",
-        desc: "Build printable, professional exams quickly.",
-        href: "https://ais-exam-creator-firebase.smartstudygrid.workers.dev/",
-        keywords: "exam creator test builder paper"
-      },
-      {
-        title: "Bubble Sheet (Exam)", cat: "assessment", tone: "rose", icon: "scan",
-        desc: "ZipGrade bubble sheet for exam scanning.",
-        href: "https://www.zipgrade.com/sharing/ilEqEU8k/",
-        keywords: "bubble sheet zipgrade scan mcq"
-      },
-      {
-        title: "Baseline Test", cat: "assessment", tone: "rose", icon: "clipboard",
-        desc: "Baseline tests for Grades 4–12 (US & UK sections).",
-        href: "https://baselinetest2026.oneapp.dev/",
-        keywords: "baseline diagnostic test beginning year"
+        desc: "Every exam tool, paper and mark resource in one place.",
+        route: "exam", keywords: "exam pre myais marks assessment tools papers"
       },
       {
         title: "Attendance", cat: "assessment", tone: "rose", icon: "userCheck",
@@ -191,9 +160,9 @@ window.AIS_DATA = {
         route: "grade-leaders", keywords: "grade leaders coordinators assigned"
       },
       {
-        title: "StudySync + Gemini", cat: "teaching", tone: "teal", icon: "sparkles",
-        desc: "Watch the tutorial for using StudySync with Gemini.",
-        action: "video", arg: "studySync", keywords: "studysync gemini video tutorial ai"
+        title: "Videos", cat: "teaching", tone: "teal", icon: "playCircle",
+        desc: "All dashboard and Exam Creator walkthroughs in one video library.",
+        route: "videos", keywords: "videos tutorials watch study sync gemini import marks exam creator"
       },
       {
         title: "Lesson Timing", cat: "teaching", tone: "teal", icon: "timer",
@@ -224,6 +193,49 @@ window.AIS_DATA = {
         title: "Admin", cat: "admin", tone: "slate", icon: "lock",
         desc: "Password-protected department links and tools.",
         route: "admin", keywords: "admin important links password private"
+      },
+      {
+        title: "More", cat: "admin", tone: "slate", icon: "menu",
+        desc: "All extra pages and tools in one place.",
+        route: "more", keywords: "more extra pages menu co-curriculars timetable attendance suggestion admin"
+      }
+    ]
+  },
+
+  /* ---------------------------------------------------------------
+     MORE — secondary pages, reached from the Home "More" button
+     --------------------------------------------------------------- */
+  more: {
+    tiles: [
+      {
+        title: "Co-Curriculars", tone: "amber", icon: "star",
+        desc: "Seven English activities beyond the classroom.",
+        route: "co-curriculars", keywords: "co curricular activities clubs spelling bee debates"
+      },
+      {
+        title: "Videos", tone: "violet", icon: "playCircle",
+        desc: "All dashboard and Exam Creator walkthroughs in one video library.",
+        route: "videos", keywords: "videos tutorials watch study sync gemini import marks exam creator"
+      },
+      {
+        title: "Time Table", tone: "indigo", icon: "calendarClock",
+        desc: "Live AIS timetable on EduPage.",
+        route: "timetable", keywords: "time table timetable schedule edupage"
+      },
+      {
+        title: "PD Attendance", tone: "teal", icon: "qrCode",
+        desc: "Scan the QR code to sign in to Professional Development.",
+        route: "pd-attendance", keywords: "pd attendance professional development qr sign in"
+      },
+      {
+        title: "Suggestion Form", tone: "rose", icon: "messageSquare",
+        desc: "Share an idea or suggest an improvement.",
+        route: "suggestion", keywords: "suggestion form feedback idea"
+      },
+      {
+        title: "Admin Area", tone: "slate", icon: "lock",
+        desc: "Password-protected department links and tools.",
+        route: "admin", keywords: "admin important links password private"
       }
     ]
   },
@@ -238,7 +250,6 @@ window.AIS_DATA = {
     categories: [
       { key: "exams",    label: "Exams & Vocabulary", tone: "blue",  icon: "filePlus" },
       { key: "teaching", label: "Planning & Classroom", tone: "teal",  icon: "bookOpen" },
-      { key: "videos",   label: "Video Tutorials",   tone: "violet", icon: "playCircle" },
       { key: "grades",   label: "Grades & Schoology", tone: "amber", icon: "graduation" }
     ],
     tiles: [
@@ -266,9 +277,9 @@ window.AIS_DATA = {
 
       /* ---- planning & classroom ---- */
       {
-        title: "Exam Creator Tutorials", cat: "teaching", tone: "teal", icon: "playCircle",
-        desc: "Six short videos: from importing an exam to saving the answer key.",
-        route: "exam-creator-tutorials", badge: "6 videos"
+        title: "Video Library", cat: "teaching", tone: "teal", icon: "playCircle",
+        desc: "All dashboard and Exam Creator walkthroughs in one video library.",
+        route: "videos"
       },
       {
         title: "Intervention Plan", cat: "teaching", tone: "teal", icon: "lifeBuoy",
@@ -299,18 +310,6 @@ window.AIS_DATA = {
         title: "Time Table Website", cat: "teaching", tone: "teal", icon: "calendarClock",
         desc: "School timetable on EduPage.",
         href: "https://arrowad.edupage.org/timetable/"
-      },
-
-      /* ---- video tutorials ---- */
-      {
-        title: "Import Marks to Schoology Gradebook", cat: "videos", tone: "violet", icon: "upload",
-        desc: "Video walkthrough: bring marks into the Schoology gradebook.",
-        action: "video", arg: "importMarks", badge: "Watch"
-      },
-      {
-        title: "StudySync + Gemini", cat: "videos", tone: "violet", icon: "sparkles",
-        desc: "Video tutorial: using Gemini together with StudySync.",
-        action: "video", arg: "studySync", badge: "Watch"
       },
 
       /* ---- grades & schoology ---- */

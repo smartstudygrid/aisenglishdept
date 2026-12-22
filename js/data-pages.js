@@ -10,11 +10,15 @@ Object.assign(window.AIS_DATA, {
   pages: {
     resources: {
       kicker: "Teaching toolkit", title: "Resources", tone: "blue", icon: "grid",
-      desc: "Every tool, tutorial and download the English Department uses — organised into one tidy library."
+      desc: "Every tool, app and download the English Department uses — organised into one tidy library."
     },
     exam: {
       kicker: "Assessment", title: "Exam", tone: "rose", icon: "graduation",
-      desc: "Exam tools and marks resources for the English Department."
+      desc: "Every exam tool, paper and mark resource in one place."
+    },
+    more: {
+      kicker: "Shortcuts", title: "More", tone: "slate", icon: "menu",
+      desc: "Every extra page and tool in one place — co-curriculars, videos, timetable, attendance, feedback and admin."
     },
     gdrive: {
       kicker: "Shared folders", title: "G Drive", tone: "emerald", icon: "folder",
@@ -32,9 +36,9 @@ Object.assign(window.AIS_DATA, {
       kicker: "Beyond the classroom", title: "Co-Curriculars", tone: "amber", icon: "star",
       desc: "Seven student activities that build confident speakers, writers, thinkers and leaders."
     },
-    "exam-creator-tutorials": {
-      kicker: "Resources · Video guide", title: "Exam Creator Tutorials", tone: "teal", icon: "playCircle",
-      desc: "Six short walkthroughs that take you from a blank page to a finished, print-ready exam."
+    videos: {
+      kicker: "Video library", title: "Videos", tone: "violet", icon: "playCircle",
+      desc: "Every dashboard and Exam Creator walkthrough in one place — choose a video on the left and it plays right here."
     },
     timetable: {
       kicker: "School schedule", title: "Time Table", tone: "indigo", icon: "calendarClock",
@@ -58,10 +62,42 @@ Object.assign(window.AIS_DATA, {
      EXAM
      --------------------------------------------------------------- */
   exam: {
-    title: "Pre-Myais-Marks",
-    note: "Open the Pre-Myais-Marks page in a new tab.",
     links: [
-      { label: "Pre-Myais-Marks", href: "https://smartstudygrid.github.io/Pre-myais-marks/", icon: "chart" }
+      {
+        label: "Pre-Myais-Marks", tone: "rose", icon: "chart",
+        desc: "Open the Pre-Myais-Marks page in a new tab.",
+        href: "https://smartstudygrid.github.io/Pre-myais-marks/"
+      },
+      {
+        label: "Semester 1 Final Exam", tone: "rose", icon: "fileText",
+        desc: "Final exam papers and resources for Semester 1.",
+        href: "https://smartstudygrid.github.io/Semester1-Final-Exam-2026/"
+      },
+      {
+        label: "Mid Term Schedule", tone: "rose", icon: "clock",
+        desc: "Mid-term exam timetable by grade.",
+        href: "https://smartstudygrid.github.io/mid-term-2026/#g489us"
+      },
+      {
+        label: "Exam Creator", tone: "rose", icon: "filePlus",
+        desc: "Build printable, professional exams quickly.",
+        href: "https://ais-exam-creator-firebase.smartstudygrid.workers.dev/"
+      },
+      {
+        label: "Bubble Sheet (Exam)", tone: "rose", icon: "scan",
+        desc: "ZipGrade bubble sheet for exam scanning.",
+        href: "https://www.zipgrade.com/sharing/ilEqEU8k/"
+      },
+      {
+        label: "Baseline Test", tone: "rose", icon: "clipboard",
+        desc: "Baseline tests for Grades 4–12 (US & UK sections).",
+        href: "https://baselinetest2026.oneapp.dev/"
+      },
+      {
+        label: "Exam Creator Tutorials", tone: "rose", icon: "playCircle",
+        desc: "Six short walkthrough videos for the Exam Creator.",
+        route: "exam-creator-tutorials"
+      }
     ]
   },
 
@@ -219,24 +255,22 @@ Object.assign(window.AIS_DATA, {
   },
 
   /* ---------------------------------------------------------------
-     VIDEO POP-UPS (MEGA embeds)
+     VIDEO LIBRARY — dashboard videos (MEGA embeds)
+     Exam Creator tutorials come from `tutorials.steps` below.
      --------------------------------------------------------------- */
   videos: {
-    importMarks: {
-      title: "Import Marks to Schoology Gradebook", tone: "violet", icon: "upload",
-      desc: "A step-by-step video walkthrough for importing marks into your Schoology gradebook.",
-      embed: "https://mega.nz/embed/6vxCVSya#NyrfrY3KqsYCdHYJN7c9asUNWWYAbi5JDv1d89JlSIs"
-    },
-    studySync: {
-      title: "StudySync + Gemini", tone: "violet", icon: "sparkles",
-      desc: "Watch how to use Gemini together with StudySync to plan lessons and support students.",
-      embed: "https://mega.nz/embed/nyZUATiI#DzHHgq3TretViwdlcBuumZQi04Sq1JdwWU19l2gQ9hI"
-    },
-    overview: {
-      title: "AIS English Dashboard — 1-Minute Overview", tone: "blue", icon: "film",
-      desc: "A quick tour of the dashboard and everything it brings together for the English Department.",
-      embed: "https://mega.nz/embed/rm51DbyL#Kfyj0HmWdz4MxIgIw4hB76baxY2t-CrE8fr9dChgkzw"
-    }
+    list: [
+      {
+        title: "StudySync + Gemini", tone: "violet", icon: "sparkles",
+        desc: "Watch how to use Gemini together with StudySync to plan lessons and support students.",
+        embed: "https://mega.nz/embed/nyZUATiI#DzHHgq3TretViwdlcBuumZQi04Sq1JdwWU19l2gQ9hI"
+      },
+      {
+        title: "Import Marks to Schoology Gradebook", tone: "violet", icon: "upload",
+        desc: "A step-by-step video walkthrough for importing marks into your Schoology gradebook.",
+        embed: "https://mega.nz/embed/6vxCVSya#NyrfrY3KqsYCdHYJN7c9asUNWWYAbi5JDv1d89JlSIs"
+      }
+    ]
   },
 
   /* ---------------------------------------------------------------
@@ -336,7 +370,7 @@ Object.assign(window.AIS_DATA, {
   timetable: {
     src: "https://arrowad.edupage.org/timetable/",
     openHref: "https://arrowad.edupage.org/timetable/",
-    note: "This is the live EduPage timetable. If the frame does not load on your device, open it in a new tab."
+    note: "Opens the live EduPage timetable in a new tab."
   },
 
   /* ---------------------------------------------------------------
@@ -345,7 +379,7 @@ Object.assign(window.AIS_DATA, {
   suggestion: {
     src: "https://docs.google.com/forms/d/e/1FAIpQLSexN5OKqjni3ajR3QPha0-dKcZhuwCZv1Krw5IY2L0sSiqFAg/viewform?usp=publish-editor",
     openHref: "https://docs.google.com/forms/d/e/1FAIpQLSexN5OKqjni3ajR3QPha0-dKcZhuwCZv1Krw5IY2L0sSiqFAg/viewform?usp=publish-editor",
-    note: "Responses go directly to the English Department. You can also open the form in a new tab."
+    note: "Responses go directly to the English Department. The form opens in a new tab."
   },
 
   /* ---------------------------------------------------------------

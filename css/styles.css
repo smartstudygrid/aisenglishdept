@@ -615,6 +615,11 @@ button { cursor: pointer; }
 .tutorial-steps { position: sticky; top: 94px; display: flex; flex-direction: column; gap: 6px; padding: 14px; background: #fff; border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 16px 36px -28px rgba(15, 29, 51, .28); }
 .tutorial-steps-title { display: flex; align-items: center; gap: 7px; padding: 4px 8px 8px; font-size: .67rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #7a8da5; }
 .tutorial-steps-title .icon { width: 14px; height: 14px; }
+.video-group { display: flex; align-items: center; gap: 8px; padding: 5px 7px 5px 5px; border-radius: 11px; background: linear-gradient(100deg, var(--tone-soft) 0%, #ffffff 92%); border: 1px solid var(--tone-border); font-size: .66rem; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--tone-dark); }
+.video-group-icon { width: 24px; height: 24px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; background: var(--tone-grad); color: #fff; box-shadow: 0 5px 12px -6px var(--tone-glow); }
+.video-group-icon .icon { width: 13px; height: 13px; }
+.video-group-label { flex: 1; min-width: 0; line-height: 1.2; }
+.video-group-count { flex-shrink: 0; min-width: 20px; padding: 2px 6px; border-radius: 999px; background: #fff; border: 1px solid var(--tone-border); color: var(--tone-dark); font-size: .62rem; font-weight: 800; letter-spacing: 0; text-align: center; }
 .tut-step { display: flex; align-items: flex-start; gap: 11px; width: 100%; padding: 11px; border: 1px solid transparent; border-radius: 14px; background: transparent; text-align: left; color: inherit; transition: background .2s, border-color .2s; }
 .tut-step:hover { background: #f5f8fc; }
 .tut-num { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; background: #f1f5fa; border: 1px solid #e4eaf2; color: #5c718b; font-size: .71rem; font-weight: 800; transition: background .2s, color .2s, border-color .2s; }
@@ -901,6 +906,183 @@ body.modal-open { overflow: hidden; }
 .toast .icon { width: 18px; height: 18px; color: #4ade80; }
 
 /* ---------------------------------------------------------------------
+   9b. COMPACT BUTTON SCREENS (Home-style pages, no scrolling on desktop)
+   --------------------------------------------------------------------- */
+.page-head { padding: 12px 0 4px; }
+.page-head-inner { display: flex; align-items: center; gap: 12px; min-height: 46px; }
+.page-head-icon {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0; display: grid; place-items: center;
+  background: linear-gradient(140deg, var(--tone) 0%, var(--tone-dark) 100%); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 8px 16px -8px var(--tone-glow);
+}
+.page-head-icon .icon { width: 21px; height: 21px; }
+.page-head-copy { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.page-head-copy .kicker { font-size: .62rem; letter-spacing: .12em; color: var(--tone-dark); }
+.page-head-copy h1 { margin: 2px 0 0; font-size: clamp(1.32rem, 2vw, 1.55rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.1; color: var(--navy-950); }
+.page-head-desc { flex: 1; margin: 0 0 0 8px; max-width: 620px; font-size: .8rem; line-height: 1.45; color: var(--muted); }
+
+.screen-section { padding: 10px 0 16px; }
+.screen-section .home-toolbar { margin-bottom: 8px; }
+.launch-toolbar .chips { gap: 6px; }
+.screen-note { align-items: center; margin-top: 10px; padding: 8px 12px; border-radius: 11px; font-size: .76rem; }
+.screen-note .icon { margin-top: 0; width: 15px; height: 15px; }
+
+.tile-grid-launch.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tile-grid-launch.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tile-grid-launch.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tile-grid-single { grid-template-columns: minmax(0, 680px); justify-content: center; gap: 0; }
+.tile-launch .tile-badge { display: none; }
+
+/* Large one-button launch tile (Time Table, Suggestion Form) */
+.tile-launch.tile-xl { min-height: 92px; padding: 14px 18px 14px 14px; gap: 15px; border-radius: 20px; }
+.tile-xl .tile-icon { width: 54px; height: 54px; border-radius: 15px; }
+.tile-xl .tile-icon .icon { width: 25px; height: 25px; }
+.tile-xl .tile-title { font-size: 1.05rem; }
+.tile-launch.tile-xl .tile-desc { display: block; margin-top: 3px; font-size: .8rem; line-height: 1.4; font-weight: 500; color: #657991; }
+
+/* Weekly Tasks compact layout */
+.weekly-top-compact { grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: 12px; margin-bottom: 10px; }
+.weekly-top-compact .audio-panel { padding: 12px 16px 13px; border-radius: 20px; }
+.weekly-top-compact .panel-kicker { margin-bottom: 3px; font-size: .62rem; }
+.weekly-top-compact .audio-panel h2 { margin: 0 0 1px; font-size: 1.08rem; line-height: 1.2; }
+.weekly-top-compact .audio-panel p { margin: 0 0 8px; font-size: .76rem; line-height: 1.35; }
+.weekly-top-compact .audio-player { padding: 7px 10px 7px 8px; gap: 10px; border-radius: 14px; }
+.weekly-top-compact .audio-toggle { width: 40px; height: 40px; }
+.weekly-top-compact .audio-toggle .icon { width: 18px; height: 18px; }
+.weekly-top-compact .audio-meta { margin-bottom: 5px; }
+.weekly-poster-btn {
+  position: relative; overflow: hidden; display: flex; align-items: flex-end; min-height: 128px; padding: 12px 14px;
+  border-radius: 20px; border: 1px solid #e0e8f2; text-align: left; background: #0b1f3f;
+  box-shadow: 0 10px 22px -18px rgba(15, 29, 51, .45);
+  transition: transform .24s var(--ease), box-shadow .24s var(--ease), border-color .24s;
+}
+.weekly-poster-btn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; transition: transform .5s var(--ease); }
+.weekly-poster-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7, 21, 44, .04) 18%, rgba(7, 21, 44, .86) 100%); }
+.weekly-poster-btn:hover { transform: translateY(-3px); border-color: var(--tone-border); box-shadow: 0 18px 30px -16px var(--tone-glow); }
+.weekly-poster-btn:hover img { transform: scale(1.04); }
+.weekly-poster-copy { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 1px; color: #fff; }
+.weekly-poster-copy .kicker { color: #fcd34d; font-size: .6rem; }
+.weekly-poster-copy strong { font-size: .9rem; font-weight: 800; letter-spacing: -.015em; line-height: 1.25; }
+.weekly-poster-copy em { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-style: normal; font-size: .72rem; font-weight: 700; color: #d7e5f8; }
+.weekly-poster-copy em .icon { width: 13px; height: 13px; }
+.weekly-grid { margin-bottom: 10px; }
+.weekly-banner { margin-top: 0; padding: 8px 14px; border-radius: 13px; gap: 8px; font-size: .9rem; box-shadow: 0 14px 26px -20px rgba(11, 31, 63, .45); }
+.weekly-banner .icon { width: 16px; height: 16px; }
+.dept-banner-compact { margin-top: 10px; padding: 8px 14px; border-radius: 12px; font-size: .72rem; }
+
+/* Exam Creator Tutorials — compact in-page player with left sidebar buttons */
+@media (min-width: 1101px) {
+  .screen-section-tutorial { padding: 8px 0 12px; }
+  /* --app-h is the viewport minus header & footer; subtract the compact
+     page-head (62px) and this section's padding (20px) plus a small
+     safety margin so the tutorial player never pushes the footer down. */
+  .tutorial-screen { height: calc(var(--app-h, 620px) - 86px); }
+  .tutorial-layout { height: 100%; grid-template-columns: 316px minmax(0, 1fr); gap: 14px; align-items: stretch; }
+  .tutorial-steps { position: static; padding: 10px; gap: 1px; overflow-x: hidden; overflow-y: auto; border-radius: 18px; }
+  .tutorial-steps-title { padding: 2px 6px 5px; font-size: .61rem; }
+  .video-group { gap: 6px; padding: 2px 5px 2px 2px; border-radius: 8px; font-size: .64rem; letter-spacing: .06em; }
+  .video-group-icon { width: 18px; height: 18px; border-radius: 6px; box-shadow: 0 3px 7px -4px var(--tone-glow); }
+  .video-group-icon .icon { width: 10px; height: 10px; }
+  .video-group-count { min-width: 16px; padding: 1px 5px; font-size: .56rem; }
+  .tut-step { padding: 3px 8px; gap: 9px; border-radius: 11px; }
+  .tut-num { width: 26px; height: 26px; border-radius: 9px; font-size: .64rem; }
+  .tut-text strong { font-size: .79rem; }
+  .tut-text em { display: none; }
+  .tut-play { width: 21px; height: 21px; margin-top: 3px; }
+  .tut-play .icon { width: 10px; height: 10px; }
+  .tutorial-stage { display: flex; flex-direction: column; min-height: 0; padding: 12px 14px 10px; border-radius: 18px; }
+  .tutorial-stage-head { margin-bottom: 8px; }
+  .tut-badge { margin-bottom: 3px; padding: 2px 8px; font-size: .6rem; }
+  .tutorial-stage-head h2 { margin: 0 0 1px; font-size: 1.08rem; }
+  .tutorial-stage-head p { font-size: .76rem; line-height: 1.4; }
+  .tutorial-stage .video-frame { flex: 1; min-height: 0; aspect-ratio: auto; width: 100%; border-radius: 13px; }
+  .tutorial-hint { margin-top: 6px; font-size: .68rem; line-height: 1.35; }
+}
+
+/* Short desktop viewports: tighten the video sidebar so all 8 buttons fit */
+@media (min-width: 1101px) and (max-height: 745px) {
+  .tutorial-steps { padding: 8px; gap: 1px; }
+  .tutorial-steps-title { padding: 1px 6px 3px; }
+  .video-group { padding: 1px 5px 1px 1px; }
+  .video-group-icon { width: 16px; height: 16px; border-radius: 5px; }
+  .tut-step { padding: 2px 8px; }
+  .tut-num { width: 24px; height: 24px; }
+}
+
+/* PD Attendance compact layout */
+.pd-grid { gap: 14px; grid-template-columns: minmax(0, .58fr) minmax(0, 1.42fr); }
+.pd-qr { padding: 14px 16px; border-radius: 20px; }
+.pd-qr-frame { width: min(100%, 186px); padding: 9px; border-radius: 16px; }
+.pd-qr h2 { margin: 9px 0 2px; font-size: 1.02rem; }
+.pd-ar { font-size: .92rem; line-height: 1.5; }
+.pd-info { padding: 15px 20px 16px; border-radius: 20px; }
+.pd-info h2 { margin: 4px 0 10px; font-size: clamp(1.02rem, 1.7vw, 1.16rem); }
+.pd-inst { margin-bottom: 7px; padding: 8px 11px; border-radius: 11px; font-size: .79rem; line-height: 1.5; }
+.pd-steps { margin-top: 10px; padding-top: 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.pd-steps li { gap: 8px; }
+.pd-step-icon { width: 30px; height: 30px; border-radius: 9px; }
+.pd-step-icon .icon { width: 15px; height: 15px; }
+.pd-steps strong { font-size: .79rem; }
+.pd-steps p { margin-top: 1px; font-size: .72rem; line-height: 1.42; }
+
+/* Tasks update callout compact */
+.task-callout-compact { margin-bottom: 10px; padding: 10px 14px; border-radius: 14px; gap: 11px; }
+.task-callout-compact .callout-icon { width: 36px; height: 36px; border-radius: 10px; }
+.task-callout-compact .callout-icon .icon { width: 18px; height: 18px; }
+.task-callout-compact .callout-text p { font-size: .95rem; }
+
+/* Admin gate compact (light two-column card) */
+.gate-screen { padding: 12px 0 16px; }
+.gate { position: relative; overflow: visible; display: block; min-height: 0; padding: 0; background: none; }
+.gate::before { display: none; }
+.gate-inner { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 14px; align-items: stretch; width: min(100% - 40px, 980px); }
+.gate-card { padding: 18px 22px 16px; border-radius: 22px; background: #fff; border: 1px solid #e2e9f2; box-shadow: 0 16px 36px -28px rgba(15, 29, 51, .28); }
+.gate-eyebrow { margin-bottom: 8px; padding: 4px 9px; font-size: .6rem; }
+.gate-card h1 { margin: 0 0 4px; font-size: clamp(1.32rem, 2.2vw, 1.6rem); }
+.gate-card > p { margin: 0 0 10px; font-size: .8rem; line-height: 1.45; }
+.gate-card form > label { margin-bottom: 4px; font-size: .7rem; }
+.password-field { margin-bottom: 9px; }
+.password-field input { height: 44px; padding: 0 48px 0 40px; font-size: .92rem; border-radius: 12px; }
+.pf-icon { left: 12px; }
+.password-field .pf-icon .icon { width: 17px; height: 17px; }
+.pf-toggle { width: 34px; height: 34px; right: 5px; }
+.gate-error { margin-bottom: 8px; padding: 7px 10px; font-size: .74rem; }
+#gate-form .btn-block { height: 44px; border-radius: 12px; font-size: .88rem; }
+.gate-hint { margin-top: 9px; padding-top: 9px; font-size: .69rem; line-height: 1.4; }
+.gate-hint .icon { width: 14px; height: 14px; margin-top: 1px; }
+.gate-side {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center;
+  padding: 20px 22px; border-radius: 22px; color: #fff;
+  background: radial-gradient(420px 260px at 88% 10%, rgba(37, 99, 235, .55), transparent 68%), linear-gradient(150deg, #0b1f3f 0%, #143764 100%);
+  box-shadow: 0 20px 40px -26px rgba(11, 31, 63, .55);
+}
+.gate-side::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px); background-size: 34px 34px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 60%); mask-image: linear-gradient(90deg, transparent, #000 60%); }
+.gate-side > * { position: relative; z-index: 1; }
+.gate-side-icon { position: relative; width: 46px; height: 46px; margin-bottom: 10px; border-radius: 14px; display: grid; place-items: center; color: #f7cf67; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .18); }
+.gate-side-icon > .icon { width: 24px; height: 24px; stroke-width: 1.6; }
+.gate-side-icon i { position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #0b1f3f; border: 1px solid rgba(255, 255, 255, .22); color: #fff; }
+.gate-side-icon i .icon { width: 10px; height: 10px; }
+.gate-side-kicker { font-size: .6rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #93b4e3; }
+.gate-side h2 { margin: 3px 0 5px; font-size: 1.28rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+.gate-side p { margin: 0 0 12px; max-width: 360px; font-size: .79rem; line-height: 1.5; color: #c3d3e9; }
+.gate-side-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.gate-side-tags span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 8px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); font-size: .68rem; font-weight: 600; color: #dbe7f8; }
+.gate-side-tags .icon { width: 12px; height: 12px; color: #f3cd6e; }
+
+/* Admin unlocked toolbar compact */
+.admin-toolbar-compact { margin-bottom: 8px; padding: 8px 13px; border-radius: 13px; }
+.admin-toolbar-compact .admin-status > .icon { width: 19px; height: 19px; }
+.admin-toolbar-compact .admin-status strong { font-size: .8rem; }
+.admin-toolbar-compact .admin-status span { font-size: .7rem; }
+
+/* Detail pop-ups opened from the button screens */
+.modal-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.modal-actions .btn { white-space: normal; text-align: left; }
+.modal-task-points { gap: 8px; margin-top: 10px; }
+.leader-list-modal { gap: 4px; }
+.leader-list-modal .leader-row { padding: 8px 6px; }
+
+/* ---------------------------------------------------------------------
    10. FOOTER
    --------------------------------------------------------------------- */
 .site-footer { position: relative; margin-top: auto; overflow: hidden; color: #b6c7e0; background: linear-gradient(155deg, #07152c 0%, #0b1f3f 52%, #102a52 100%); }
@@ -961,6 +1143,7 @@ body.modal-open { overflow: hidden; }
   .tutorial-layout { grid-template-columns: minmax(0, 1fr); }
   .tutorial-steps { position: static; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .tutorial-steps-title { grid-column: 1 / -1; }
+  .video-group { grid-column: 1 / -1; margin-top: 3px; }
 
   .with-index { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .side-index { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px; }
@@ -1168,6 +1351,106 @@ body.modal-open { overflow: hidden; }
 
 @media (max-width: 480px) {
   .tile-grid-launch { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --- Compact button screens: responsive overrides (kept last so they win) --- */
+@media (max-width: 1240px) {
+  .tile-grid-launch.cols-5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1080px) {
+  .tile-grid-launch.cols-5,
+  .tile-grid-launch.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tile-grid-launch.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tile-grid-single { grid-template-columns: minmax(0, 620px); }
+}
+
+@media (max-width: 900px) {
+  .page-head-inner { flex-wrap: wrap; row-gap: 4px; }
+  .page-head-desc { flex-basis: 100%; margin-left: 54px; max-width: none; }
+  .gate-screen { padding: 10px 0 14px; }
+  .gate { padding: 0; }
+  .gate-inner { grid-template-columns: minmax(0, 1fr); gap: 10px; width: min(100% - 32px, 520px); }
+  .gate-card { max-width: none; width: 100%; margin: 0; padding: 18px 18px 16px; }
+  .gate-side { padding: 16px 18px; }
+  .gate-side p { margin-bottom: 0; }
+  .gate-side-tags { display: none; }
+  .weekly-top-compact { grid-template-columns: minmax(0, 1fr) minmax(0, .7fr); }
+  .pd-grid { grid-template-columns: minmax(0, 1fr); }
+  .pd-qr-frame { width: min(100%, 190px); }
+  .pd-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+  .tile-grid-launch.cols-5,
+  .tile-grid-launch.cols-4,
+  .tile-grid-launch.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tutorial-screen { height: auto; }
+}
+
+@media (max-width: 760px) {
+  .page-head { padding: 10px 0 0; }
+  .screen-section { padding: 10px 0 24px; }
+  .tile-grid-launch.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weekly-top-compact { grid-template-columns: minmax(0, 1fr); }
+  .weekly-poster-btn { min-height: 118px; }
+  .pd-steps { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .tile-grid-single { grid-template-columns: minmax(0, 1fr); }
+  .task-callout-compact .callout-text p { font-size: .88rem; }
+}
+
+@media (max-width: 600px) {
+  .page-head-icon { width: 38px; height: 38px; border-radius: 11px; }
+  .page-head-icon .icon { width: 19px; height: 19px; }
+  .page-head-copy h1 { font-size: 1.24rem; }
+  .page-head-desc { margin-left: 50px; }
+  .tile-grid-launch.cols-5,
+  .tile-grid-launch.cols-4,
+  .tile-grid-launch.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .tile-launch.tile-xl { min-height: 82px; padding: 12px 14px 12px 12px; gap: 12px; border-radius: 16px; }
+  .tile-xl .tile-icon { width: 46px; height: 46px; border-radius: 13px; }
+  .tile-xl .tile-title { font-size: .96rem; }
+  .tile-launch.tile-xl .tile-desc { font-size: .76rem; }
+  .gate-card { padding: 16px 15px 14px; border-radius: 20px; }
+  .gate-side { border-radius: 20px; }
+  .pd-qr { padding: 16px 14px; }
+  .pd-info { padding: 15px 14px; }
+  .weekly-top-compact .audio-panel { padding: 12px 13px 13px; }
+  .weekly-banner { padding: 8px 10px; font-size: .82rem; }
+}
+
+@media (max-width: 480px) {
+  .tile-grid-launch.cols-5,
+  .tile-grid-launch.cols-4,
+  .tile-grid-launch.cols-3 { grid-template-columns: minmax(0, 1fr); }
+  .tile-grid-single { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Short desktop viewports (e.g. 1280x720): tighten the footer so the
+   compact button screens still fit on one screen without scrolling. */
+@media (min-width: 761px) and (max-height: 745px) {
+  .footer-grid { padding: 13px 0 11px; }
+  .footer-brand-row { margin-bottom: 6px; }
+  .footer-logo { width: 36px; height: 36px; border-radius: 10px; }
+  .footer-brand > p { line-height: 1.5; }
+  .footer-meta { gap: 7px; }
+  .visit-card { padding: 6px 13px 6px 7px; border-radius: 12px; }
+  .visit-icon { width: 31px; height: 31px; border-radius: 9px; }
+  .visit-card strong { font-size: 1.05rem; }
+  .partner-chip { padding: 5px 12px 5px 6px; }
+  .partner-logo { height: 27px; }
+  .footer-note { line-height: 1.45; }
+  .footer-bottom { padding-top: 10px; padding-bottom: 11px; }
+}
+
+/* Very short desktop viewports (browser chrome on a 768px screen):
+   the footer becomes a slim strip so the button screens still fit. */
+@media (min-width: 761px) and (max-height: 700px) {
+  .footer-grid { padding: 9px 0; gap: 10px 24px; }
+  .footer-brand-row { margin-bottom: 0; }
+  .footer-brand > p, .footer-note { display: none; }
+  .footer-meta { gap: 0; }
+  .footer-bottom { padding-top: 7px; padding-bottom: 8px; }
 }
 
 /* ---------------------------------------------------------------------

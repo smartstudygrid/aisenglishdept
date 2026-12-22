@@ -120,14 +120,24 @@
   }
 
   /* ---------- app state & routes ---------- */
-  var ROUTES = ["home", "resources", "exam", "tasks", "gdrive", "weekly-tasks", "grade-leaders", "co-curriculars", "exam-creator-tutorials", "timetable", "suggestion", "pd-attendance", "admin"];
-  var state = { route: "home", filter: { query: "", cat: "all" }, tutorial: 0, lastFocus: null };
+  var ROUTES = ["home", "resources", "exam", "more", "tasks", "gdrive", "weekly-tasks", "grade-leaders", "co-curriculars", "videos", "exam-creator-tutorials", "timetable", "suggestion", "pd-attendance", "admin"];
+  var state = { route: "home", filter: { query: "", cat: "all" }, launchCats: {}, video: 0, lastFocus: null };
 
   function parseRoute() {
     var h = window.location.hash || "";
     if (h.indexOf("#/") !== 0) return "home";
     var r = h.slice(2).split("?")[0].replace(/\/+$/, "");
     return ROUTES.indexOf(r) >= 0 ? r : "404";
+  }
+  /* #/exam-creator-tutorials is kept as an alias that opens the Videos page
+     with the first Exam Creator tutorial selected. */
+  function resolveRoute() {
+    var r = parseRoute();
+    if (r === "exam-creator-tutorials") {
+      state.video = ((D.videos && D.videos.list) || []).length;
+      return "videos";
+    }
+    return r;
   }
   function isAdminUnlocked() {
     return storageGet("sessionStorage", D.admin.sessionKey) === "1";
@@ -144,7 +154,7 @@
     $("#primary-nav").innerHTML = primary;
 
     var moreRoutes = D.nav.more.filter(function (n) { return n.route; }).map(function (n) { return n.route; });
-    var moreActive = moreRoutes.indexOf(r) >= 0;
+    var moreActive = r === "more" || r === "videos" || r === "exam-creator-tutorials" || moreRoutes.indexOf(r) >= 0;
     var moreItems = D.nav.more.map(function (n) {
       if (n.divider) return '<div class="more-divider" role="separator"></div>';
       var inner = icon(n.icon) + "<span>" + esc(n.label) + "</span>";
@@ -199,22 +209,70 @@
   /* =====================================================================
      SHARED UI BUILDERS
      ===================================================================== */
-  function pageHero(p) {
+  function pageHead(p) {
     var tone = p.tone || "blue";
-    return '<section class="page-hero tone-' + tone + '">' +
-      '<div class="container page-hero-inner">' +
-        '<div class="page-hero-copy">' +
-          '<nav class="crumbs" aria-label="Breadcrumb"><a href="#/home">' + icon("home") + " Home</a>" + icon("chevronRight") + "<span>" + esc(p.title) + "</span></nav>" +
-          '<span class="kicker">' + esc(p.kicker) + "</span>" +
+    return '<section class="page-head tone-' + tone + '">' +
+      '<div class="container page-head-inner">' +
+        '<span class="page-head-icon" aria-hidden="true">' + icon(p.icon || "grid") + "</span>" +
+        '<div class="page-head-copy">' +
+          '<span class="kicker">' + esc(p.kicker || "") + "</span>" +
           "<h1>" + esc(p.title) + "</h1>" +
-          '<p class="page-hero-desc">' + esc(p.desc) + "</p>" +
         "</div>" +
-        '<div class="page-hero-art" aria-hidden="true">' +
-          '<span class="glyph-ring r1"></span><span class="glyph-ring r2"></span>' +
-          '<span class="glyph-badge">' + icon(p.icon || "grid") + "</span>" +
-        "</div>" +
+        '<p class="page-head-desc">' + esc(p.desc || "") + "</p>" +
       "</div>" +
     "</section>";
+  }
+
+  /* Compact launch grid shared by every button screen. `o.cats` adds filter
+     chips and a live "Showing X of Y" count above the grid. */
+  function launchGrid(o) {
+    var tiles = o.tiles || [];
+    var cats = o.cats || [];
+    var active = state.launchCats[o.key] || "all";
+    var gridCls = "tile-grid tile-grid-launch " + (o.gridClass || "cols-5");
+    var toolbar = "";
+    if (cats.length) {
+      var chips = '<button type="button" class="chip' + (active === "all" ? " is-active" : "") + '" data-launch-chip="all" aria-pressed="' + (active === "all" ? "true" : "false") + '">' + icon("grid") + "<span>All</span><em>" + tiles.length + "</em></button>" +
+        cats.map(function (c) {
+          var count = tiles.filter(function (t) { return t.cat === c.key; }).length;
+          var on = active === c.key;
+          return '<button type="button" class="chip tone-' + (c.tone || "slate") + (on ? " is-active" : "") + '" data-launch-chip="' + esc(c.key) + '" aria-pressed="' + (on ? "true" : "false") + '">' + icon(c.icon || "grid") + "<span>" + esc(c.label) + "</span><em>" + count + "</em></button>";
+        }).join("");
+      toolbar = '<div class="home-toolbar launch-toolbar">' +
+        '<div class="chips" role="group" aria-label="Filter by category">' + chips + "</div>" +
+        '<span class="result-count" data-launch-count data-launch-noun="' + esc(o.noun || "links") + '" aria-live="polite"></span>' +
+      "</div>";
+    }
+    return '<div class="launch-scope" data-launch-scope="' + esc(o.key) + '">' +
+      toolbar +
+      '<div class="' + gridCls + '">' + tiles.map(function (t) { return tileHTML(t, { launch: true }); }).join("") + "</div>" +
+    "</div>";
+  }
+
+  function applyLaunchFilter(key) {
+    var scope = $('[data-launch-scope="' + key + '"]');
+    if (!scope) return;
+    var active = state.launchCats[key] || "all";
+    var grid = $(".tile-grid", scope);
+    if (!grid) return;
+    var tiles = $$(".tile", grid);
+    var visible = 0;
+    tiles.forEach(function (el) {
+      var show = active === "all" || el.getAttribute("data-cat") === active;
+      el.hidden = !show;
+      if (show) visible += 1;
+    });
+    $$("[data-launch-chip]", scope).forEach(function (btn) {
+      var on = btn.getAttribute("data-launch-chip") === active;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    var count = $("[data-launch-count]", scope);
+    if (count) count.textContent = "Showing " + visible + " of " + tiles.length + " " + (count.getAttribute("data-launch-noun") || "links");
+  }
+
+  function screenSection(inner, extraCls) {
+    return '<section class="screen-section' + (extraCls ? " " + extraCls : "") + '"><div class="container">' + inner + "</div></section>";
   }
 
   function groupByCategory(tiles, categories) {
@@ -230,8 +288,7 @@
     if (t.disabled) return "disabled";
     if (t.href) return "external";
     if (t.route) return "internal";
-    if (t.action === "video") return "video";
-    if (t.action === "modal") return "modal";
+    if (t.action) return t.action;
     return "disabled";
   }
 
@@ -239,16 +296,20 @@
     opts = opts || {};
     var kind = tileKind(t);
     var tone = t.tone || "blue";
-    var cls = "tile tone-" + tone + (kind === "disabled" ? " is-disabled" : "") + (opts.launch ? " tile-launch" : "");
+    var cls = "tile tone-" + tone + (kind === "disabled" ? " is-disabled" : "") +
+      (opts.launch ? " tile-launch" : "") + (opts.large ? " tile-xl" : "");
     var attrs;
     if (kind === "external") attrs = 'href="' + esc(t.href) + '" target="_blank" rel="noopener noreferrer"';
     else if (kind === "internal") attrs = 'href="#/' + esc(t.route) + '"';
-    else if (kind === "video" || kind === "modal") attrs = 'type="button" data-action="' + esc(kind) + '" data-arg="' + esc(t.arg) + '"';
+    else if (kind !== "disabled") attrs = 'type="button" data-action="' + esc(kind) + '" data-arg="' + esc(t.arg == null ? "" : t.arg) + '"';
     else attrs = 'type="button" disabled aria-disabled="true"';
 
     var tag = (kind === "external" || kind === "internal") ? "a" : "button";
-    var arrow = kind === "external" ? "arrowUpRight" : (kind === "video" ? "play" : (kind === "disabled" ? "ban" : "arrowRight"));
-    var cta = { external: "Open link", internal: "Open page", video: "Watch video", modal: "View details", disabled: "Not linked yet" }[kind];
+    var arrow = kind === "external" ? "arrowUpRight" :
+      (kind === "video" ? "play" :
+      (kind === "lightbox" ? "maximize" :
+      (kind === "disabled" ? "ban" : "arrowRight")));
+    var cta = { external: "Open link", internal: "Open page", video: "Watch video", modal: "View details", lightbox: "View poster", disabled: "Not linked yet" }[kind] || "Open";
     var search = [t.title, t.desc || "", (t.keywords || ""), t.badge || ""].join(" ").toLowerCase();
     var badge = t.badge ? '<span class="tile-badge">' + esc(t.badge) + "</span>" : "";
 
@@ -369,49 +430,42 @@
      RESOURCES
      ===================================================================== */
   function renderResources() {
-    var groups = groupByCategory(D.resources.tiles, D.resources.categories);
-    var index = groups.map(function (g) {
-      return '<button type="button" class="index-link tone-' + g.tone + '" data-scroll-to="res-' + g.key + '">' +
-        '<span class="index-dot"></span><span class="index-label">' + esc(g.label) + "</span><em>" + g.tiles.length + "</em></button>";
-    }).join("");
-    var stack = groups.map(function (g) {
-      return '<section class="tile-group tone-' + g.tone + '" id="res-' + g.key + '">' +
-        '<div class="group-head"><span class="group-dot"></span><h2>' + esc(g.label) + '</h2><span class="group-count">' + g.tiles.length + " resources</span></div>" +
-        '<div class="tile-grid tile-grid-3">' + g.tiles.map(function (t) { return tileHTML(t); }).join("") + "</div>" +
-      "</section>";
-    }).join("");
-
-    return pageHero(D.pages.resources) +
-      '<section class="section section-tight"><div class="container with-index">' +
-        '<aside class="side-index" aria-label="Resource categories">' +
-          '<span class="side-index-title">Categories</span>' + index +
-          '<div class="side-note">' + icon("info") + "<p>Links open in a new tab. Video tutorials play right here on the page.</p></div>" +
-        "</aside>" +
-        '<div class="category-stack">' + stack + "</div>" +
-      "</div></section>";
+    return pageHead(D.pages.resources) +
+      screenSection(
+        launchGrid({
+          key: "resources", tiles: D.resources.tiles, cats: D.resources.categories,
+          gridClass: "cols-5", noun: "resources"
+        }) +
+        '<div class="inline-note screen-note">' + icon("info") + "<p>Links open in a new tab. All videos live together in the Videos library under More.</p></div>"
+      );
   }
 
   /* =====================================================================
-     EXAM
+     EXAM — every exam tool, paper and mark resource
      ===================================================================== */
   function renderExam() {
-    var e = D.exam;
-    var links = e.links.map(function (l) {
-      return '<a class="btn btn-primary" href="' + esc(l.href) + '" target="_blank" rel="noopener noreferrer">' +
-        icon(l.icon || "link") + "<span>" + esc(l.label) + "</span>" + icon("arrowUpRight") + "</a>";
-    }).join("");
+    var tiles = D.exam.links.map(function (l) {
+      return {
+        title: l.label, desc: l.desc, href: l.href, route: l.route,
+        icon: l.icon || "link", tone: l.tone || "rose"
+      };
+    });
+    return pageHead(D.pages.exam) +
+      screenSection(
+        launchGrid({ key: "exam", tiles: tiles, gridClass: "cols-4" }) +
+        '<div class="inline-note screen-note">' + icon("info") + "<p>Exam links open in a new tab. Exam Creator tutorials open in the Videos library.</p></div>"
+      );
+  }
 
-    return pageHero(D.pages.exam) +
-      '<section class="section section-tight"><div class="container">' +
-        '<div class="exam-panel panel tone-rose">' +
-          '<div class="exam-panel-copy">' +
-            '<span class="kicker">Exam tool</span>' +
-            "<h2>" + esc(e.title) + "</h2>" +
-            "<p>" + esc(e.note) + "</p>" +
-          "</div>" +
-          '<div class="exam-actions">' + links + "</div>" +
-        "</div>" +
-      "</div></section>";
+  /* =====================================================================
+     MORE — secondary pages collected in one launchpad
+     ===================================================================== */
+  function renderMore() {
+    return pageHead(D.pages.more) +
+      screenSection(
+        launchGrid({ key: "more", tiles: D.more.tiles, gridClass: "cols-3" }) +
+        '<div class="inline-note screen-note">' + icon("info") + "<p>Every button opens its own page inside the dashboard.</p></div>"
+      );
   }
 
   /* =====================================================================
@@ -419,50 +473,37 @@
      ===================================================================== */
   function renderGDrive() {
     var g = D.gdrive;
-    var groups = g.groups.map(function (group) {
-      var folders = group.folders.map(function (f) {
-        return '<a class="drive-folder" href="' + esc(f.href) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(f.label) + ' folder in Google Drive (opens in a new tab)">' +
-          '<span class="folder-icon">' + icon("folder") + "</span>" +
-          '<span class="folder-text"><strong>' + esc(f.label) + "</strong><em>Google Drive folder</em></span>" +
-          '<span class="folder-arrow">' + icon("arrowUpRight") + "</span></a>";
-      }).join("");
-      return '<section class="drive-group panel tone-' + group.tone + '">' +
-        '<div class="drive-head">' +
-          '<div class="drive-head-main"><span class="drive-icon">' + icon(group.icon) + "</span><div>" +
-            '<span class="drive-eyebrow">' + esc(group.desc) + "</span><h2>" + esc(group.label) + "</h2></div></div>" +
-          '<span class="drive-count">' + group.folders.length + " folders</span>" +
-        "</div>" +
-        '<div class="drive-grid">' + folders + "</div>" +
-      "</section>";
-    }).join("");
-
-    return pageHero(D.pages.gdrive) +
-      '<section class="section section-tight"><div class="container">' +
-        '<div class="drive-stack">' + groups + "</div>" +
-        '<div class="inline-note">' + icon("info") + "<p>Each folder opens in Google Drive in a new tab. Sign in with your school account to view or upload files.</p></div>" +
-      "</div></section>";
+    var tiles = [];
+    var cats = g.groups.map(function (group) {
+      group.folders.forEach(function (f) {
+        tiles.push({
+          title: f.label, cat: group.key, tone: group.tone, icon: group.icon || "folder",
+          desc: "Open the " + f.label + " folder in Google Drive (" + group.label + ").",
+          href: f.href
+        });
+      });
+      return { key: group.key, label: group.label, tone: group.tone, icon: group.icon };
+    });
+    return pageHead(D.pages.gdrive) +
+      screenSection(
+        launchGrid({
+          key: "gdrive", tiles: tiles, cats: cats, gridClass: "cols-5", noun: "folders"
+        }) +
+        '<div class="inline-note screen-note">' + icon("info") + "<p>Each folder opens in Google Drive in a new tab. Sign in with your school account to view or upload files.</p></div>"
+      );
   }
 
   /* =====================================================================
-     WEEKLY TASKS
+     WEEKLY TASKS — compact audio panel, poster button & 4 task buttons
      ===================================================================== */
   function renderWeeklyTasks() {
     var w = D.weeklyTasks;
     var a = w.audio;
 
-    var tasks = w.tasks.map(function (t) {
-      return '<article class="task-card panel tone-' + t.tone + '">' +
-        '<div class="task-side"><span class="task-num">' + esc(t.n) + '</span><span class="task-icon">' + icon(t.icon) + "</span></div>" +
-        '<div class="task-main">' +
-          '<div class="task-head"><h3>' + esc(t.title) + '</h3><span class="task-when">' + icon("calendar") + esc(t.when) + "</span></div>" +
-          '<ul class="task-points">' + t.points.map(function (p) { return "<li>" + icon("check") + "<span>" + esc(p) + "</span></li>"; }).join("") + "</ul>" +
-        "</div></article>";
-    }).join("");
-
     var audioPanel = '<div class="audio-panel panel tone-blue">' +
       '<div class="panel-kicker">' + icon("headphones") + " Audio note</div>" +
-      "<h2>" + esc(a.subtitle) + "</h2>" +
-      "<p>Prefer to listen? Play the short weekly reminder, or read the four routines below.</p>" +
+      "<h2>" + esc(a.title) + "</h2>" +
+      "<p>" + esc(a.subtitle) + "</p>" +
       '<div class="audio-player" data-audio-player>' +
         '<button type="button" class="audio-toggle" data-audio-toggle aria-label="Play audio">' + icon("play") + "</button>" +
         '<div class="audio-main">' +
@@ -474,181 +515,183 @@
       "<audio preload=\"metadata\" src=\"" + esc(a.src) + "\"></audio>" +
     "</div>";
 
-    var posterPanel = '<div class="poster-card panel tone-blue">' +
-      '<button type="button" class="poster-thumb" data-action="lightbox" data-arg="weekly" aria-label="Open the Weekly Tasks poster larger">' +
-        '<img src="' + esc(w.poster.src) + '" alt="' + esc(w.poster.alt) + '" loading="lazy">' +
-        '<span class="poster-zoom">' + icon("maximize") + " View poster</span>" +
-      "</button>" +
-      '<div class="poster-caption"><span class="kicker">Poster</span><h3>Weekly Responsibilities at a glance</h3><p>Keep the poster handy — open it full size for a printable overview.</p></div>' +
-    "</div>";
+    var posterPanel = '<button type="button" class="weekly-poster-btn tone-blue" data-action="lightbox" data-arg="weekly" aria-label="Open the Weekly Tasks poster larger">' +
+      '<img src="' + esc(w.poster.src) + '" alt="" loading="lazy">' +
+      '<span class="weekly-poster-copy"><span class="kicker">Poster</span><strong>Weekly Responsibilities</strong><em>' + icon("maximize") + " View poster</em></span>" +
+    "</button>";
 
-    return pageHero(D.pages["weekly-tasks"]) +
-      '<section class="section section-tight"><div class="container">' +
-        '<div class="weekly-top">' + audioPanel + posterPanel + "</div>" +
-        '<div class="weekly-list">' + tasks + "</div>" +
-        '<div class="weekly-banner tone-blue">' + icon("sparkles") + "<strong>" + esc(w.footer) + "</strong>" + icon("sparkles") + "</div>" +
-      "</div></section>";
+    var tasks = w.tasks.map(function (t, i) {
+      return tileHTML({
+        title: t.title, desc: t.n + " · " + t.when, tone: t.tone, icon: t.icon,
+        action: "weekly-task", arg: String(i)
+      }, { launch: true });
+    }).join("");
+
+    return pageHead(D.pages["weekly-tasks"]) +
+      screenSection(
+        '<div class="weekly-top weekly-top-compact">' + audioPanel + posterPanel + "</div>" +
+        '<div class="tile-grid tile-grid-launch cols-4 weekly-grid">' + tasks + "</div>" +
+        '<div class="weekly-banner">' + icon("sparkles") + "<strong>" + esc(w.footer) + "</strong>" + icon("sparkles") + "</div>"
+      );
   }
 
   /* =====================================================================
-     GRADE LEADERS
+     GRADE LEADERS — 3 group buttons + poster button
      ===================================================================== */
   function renderGradeLeaders() {
     var gl = D.gradeLeaders;
-    var cards = gl.groups.map(function (g) {
-      var rows = g.leaders.map(function (l) {
-        var initials = l.name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase();
-        return '<li class="leader-row">' +
-          '<span class="leader-avatar">' + esc(initials) + "</span>" +
-          '<span class="leader-info"><strong>' + esc(l.name) + "</strong><em>" + esc(l.grade) + "</em></span>" +
-          (l.note ? '<span class="leader-note">' + esc(l.note) + "</span>" : "") + "</li>";
-      }).join("");
-      return '<article class="leader-group panel tone-' + g.tone + '">' +
-        '<div class="leader-head"><span class="leader-icon">' + icon(g.icon) + "</span><div>" +
-          '<span class="leader-eyebrow">' + esc(g.desc) + "</span><h2>" + esc(g.label) + "</h2></div></div>" +
-        '<ul class="leader-list">' + rows + "</ul>" +
-      "</article>";
-    }).join("");
-
-    var poster = '<div class="poster-card poster-wide panel tone-violet">' +
-      '<button type="button" class="poster-thumb" data-action="lightbox" data-arg="leaders" aria-label="Open the Grade Leaders poster larger">' +
-        '<img src="' + esc(gl.poster.src) + '" alt="' + esc(gl.poster.alt) + '" loading="lazy">' +
-        '<span class="poster-zoom">' + icon("maximize") + " View poster</span>" +
-      "</button>" +
-      '<div class="poster-caption"><span class="kicker">Official poster</span><h3>Assigned Grade-Level Leaders</h3>' +
-        "<p>Every grade, every stream — one clear reference for who to contact.</p>" +
-        '<button type="button" class="btn btn-outline" data-action="lightbox" data-arg="leaders">' + icon("maximize") + "<span>Open full poster</span></button>" +
-      "</div></div>";
-
-    return pageHero(D.pages["grade-leaders"]) +
-      '<section class="section section-tight"><div class="container">' +
-        '<div class="leaders-grid">' + cards + "</div>" +
-        poster +
-        '<div class="dept-banner"><span>' + icon("users") + "</span><strong>" + esc(gl.banner) + "</strong></div>" +
-      "</div></section>";
+    var tiles = gl.groups.map(function (g, i) {
+      return {
+        title: g.label, desc: g.desc + " · " + g.leaders.length + " grades",
+        tone: g.tone, icon: g.icon, action: "leaders-group", arg: String(i)
+      };
+    });
+    tiles.push({
+      title: "Grade Leaders Poster", desc: "Open the official Assigned Grade-Level Leaders poster.",
+      tone: "violet", icon: "image", action: "lightbox", arg: "leaders"
+    });
+    return pageHead(D.pages["grade-leaders"]) +
+      screenSection(
+        launchGrid({ key: "leaders", tiles: tiles, gridClass: "cols-4" }) +
+        '<div class="dept-banner dept-banner-compact"><span>' + icon("users") + "</span><strong>" + esc(gl.banner) + "</strong></div>"
+      );
   }
 
   /* =====================================================================
-     CO-CURRICULARS
+     CO-CURRICULARS — 7 activity buttons that open details in a pop-up
      ===================================================================== */
   function renderCoCurriculars() {
-    var p = D.pages["co-curriculars"];
-    var items = D.coCurriculars.activities.map(function (a) {
-      var actions = "";
-      if (a.link && a.link.href) {
-        actions += '<a class="cc-action cc-action-primary" href="' + esc(a.link.href) + '" target="_blank" rel="noopener noreferrer"><span>' + esc(a.link.label || "Open link") + "</span>" + icon("arrowUpRight") + "</a>";
-      }
-      if (a.modal) {
-        actions += '<button type="button" class="cc-action" data-action="modal" data-arg="' + esc(a.modal) + '"><span>View Spelling Bee lists</span>' + icon("arrowRight") + "</button>";
-      }
-      return '<article class="cc-card panel tone-' + a.tone + '">' +
-        '<div class="cc-top"><span class="cc-num">' + esc(a.n) + '</span><span class="cc-icon">' + icon(a.icon) + "</span></div>" +
-        "<h2>" + esc(a.title) + "</h2><p>" + esc(a.desc) + "</p>" +
-        (actions ? '<div class="cc-actions">' + actions + "</div>" : "") +
-      "</article>";
-    }).join("");
-
-    return pageHero(p) +
-      '<section class="section section-tight"><div class="container">' +
-        '<div class="cc-intro"><span class="kicker">English beyond lessons</span><h2>Seven ways to get involved</h2>' +
-        "<p>From friendly conversation to competitive debate, every activity gives students a real audience and a real reason to use English.</p></div>" +
-        '<div class="cc-grid">' + items + "</div>" +
-      "</div></section>";
+    var tiles = D.coCurriculars.activities.map(function (a, i) {
+      return {
+        title: a.title, desc: a.desc, tone: a.tone, icon: a.icon,
+        action: "activity", arg: String(i)
+      };
+    });
+    return pageHead(D.pages["co-curriculars"]) +
+      screenSection(
+        launchGrid({ key: "co-curriculars", tiles: tiles, gridClass: "cols-4" }) +
+        '<div class="inline-note screen-note">' + icon("info") + "<p>Choose any activity to read what it is and, where available, open its registration link or Spelling Bee lists.</p></div>"
+      );
   }
 
   /* =====================================================================
-     EXAM CREATOR TUTORIALS
+     VIDEOS — one in-page library: dashboard videos + Exam Creator tutorials
      ===================================================================== */
-  function tutorialFrame(step) {
-    return '<iframe src="' + esc(step.embed) + '" title="' + esc(step.title) + ' — Exam Creator tutorial" allow="fullscreen; autoplay; encrypted-media" referrerpolicy="no-referrer"></iframe>';
+  var VIDEO_GROUPS = [
+    { key: "dashboard", label: "Dashboard videos", icon: "appWindow", tone: "violet" },
+    { key: "tutorials", label: "Exam Creator tutorials", icon: "playCircle", tone: "teal" }
+  ];
+
+  function videoItems() {
+    var dash = (D.videos && D.videos.list) || [];
+    var steps = (D.tutorials && D.tutorials.steps) || [];
+    var items = [];
+    dash.forEach(function (v, i) {
+      items.push({
+        key: "dash-" + i, group: "dashboard", title: v.title, desc: v.desc,
+        embed: v.embed, icon: v.icon || "playCircle", tone: v.tone || "violet",
+        num: String(i + 1), badge: "Video " + (i + 1) + " of " + dash.length
+      });
+    });
+    steps.forEach(function (s, i) {
+      items.push({
+        key: "tut-" + i, group: "tutorials", title: s.title, desc: s.desc,
+        embed: s.embed, icon: s.icon || "playCircle", tone: "teal",
+        num: s.n || String(i + 1), badge: "Step " + (s.n || i + 1) + " of 0" + steps.length
+      });
+    });
+    return items;
   }
 
-  function renderTutorials() {
-    var steps = D.tutorials.steps;
-    var idx = Math.min(Math.max(state.tutorial || 0, 0), steps.length - 1);
-    var step = steps[idx];
+  function videoFrame(v) {
+    return '<iframe src="' + esc(v.embed) + '" title="' + esc(v.title) + ' — video" allow="fullscreen; autoplay; encrypted-media" referrerpolicy="no-referrer"></iframe>';
+  }
 
-    var tabs = steps.map(function (s, i) {
-      var active = i === idx;
-      return '<button type="button" class="tut-step' + (active ? " is-active" : "") + '" role="tab" id="tut-tab-' + i + '" aria-selected="' + (active ? "true" : "false") + '" aria-controls="tut-stage" data-tutorial="' + i + '">' +
-        '<span class="tut-num">' + esc(s.n) + "</span>" +
-        '<span class="tut-text"><strong>' + esc(s.title) + "</strong><em>" + esc(s.desc) + "</em></span>" +
-        '<span class="tut-play">' + icon("play") + "</span></button>";
+  function renderVideos() {
+    var items = videoItems();
+    if (!items.length) return pageHead(D.pages.videos) + screenSection('<div class="inline-note screen-note">' + icon("info") + "<p>Videos will appear here soon.</p></div>");
+    var idx = Math.min(Math.max(state.video || 0, 0), items.length - 1);
+    state.video = idx;
+    var current = items[idx];
+
+    var tabs = VIDEO_GROUPS.map(function (g) {
+      var group = items.map(function (it, i) { return { it: it, i: i }; }).filter(function (o) { return o.it.group === g.key; });
+      if (!group.length) return "";
+      return '<span class="video-group tone-' + esc(g.tone) + '">' +
+          '<span class="video-group-icon">' + icon(g.icon) + "</span>" +
+          '<span class="video-group-label">' + esc(g.label) + "</span>" +
+          '<span class="video-group-count">' + group.length + "</span>" +
+        "</span>" +
+        group.map(function (o) {
+          var on = o.i === idx;
+          return '<button type="button" class="tut-step' + (on ? " is-active" : "") + '" role="tab" id="vid-tab-' + o.i + '" aria-selected="' + (on ? "true" : "false") + '" aria-controls="vid-stage" data-video="' + o.i + '">' +
+            '<span class="tut-num">' + esc(o.it.num) + "</span>" +
+            '<span class="tut-text"><strong>' + esc(o.it.title) + "</strong><em>" + esc(o.it.desc) + "</em></span>" +
+            '<span class="tut-play">' + icon("play") + "</span></button>";
+        }).join("");
     }).join("");
 
-    return pageHero(D.pages["exam-creator-tutorials"]) +
-      '<section class="section section-tight"><div class="container">' +
+    return pageHead(D.pages.videos) +
+      '<section class="screen-section screen-section-tutorial"><div class="container tutorial-screen">' +
         '<div class="tutorial-layout">' +
-          '<aside class="tutorial-steps" role="tablist" aria-label="Exam Creator tutorial steps">' +
-            '<span class="tutorial-steps-title">' + icon("list") + " 6 short tutorials</span>" + tabs +
+          '<aside class="tutorial-steps" role="tablist" aria-label="Video library">' +
+            '<span class="tutorial-steps-title">' + icon("film") + " " + items.length + " videos</span>" + tabs +
           "</aside>" +
-          '<div class="tutorial-stage panel tone-teal" id="tut-stage" role="tabpanel" aria-labelledby="tut-tab-' + idx + '">' +
-            '<div class="tutorial-stage-head"><span class="tut-badge" id="tut-badge">Step ' + esc(step.n) + ' of 0' + steps.length + '</span><h2 id="tut-title">' + esc(step.title) + '</h2><p id="tut-desc">' + esc(step.desc) + "</p></div>" +
-            '<div class="video-frame" id="tut-video">' + tutorialFrame(step) + "</div>" +
-            '<p class="tutorial-hint">' + icon("info") + " Videos are hosted on MEGA and play in the embedded player. If a video does not start, select the step again or reload the page.</p>" +
+          '<div class="tutorial-stage panel tone-' + esc(current.tone) + '" id="vid-stage" role="tabpanel" aria-labelledby="vid-tab-' + idx + '">' +
+            '<div class="tutorial-stage-head"><span class="tut-badge" id="vid-badge">' + esc(current.badge) + '</span><h2 id="vid-title">' + esc(current.title) + '</h2><p id="vid-desc">' + esc(current.desc) + "</p></div>" +
+            '<div class="video-frame" id="vid-video">' + videoFrame(current) + "</div>" +
+            '<p class="tutorial-hint">' + icon("info") + " Videos are hosted on MEGA and play right here. If a video does not start, select it again or reload the page.</p>" +
           "</div>" +
         "</div>" +
       "</div></section>";
   }
 
-  function selectTutorial(index) {
-    var steps = D.tutorials.steps;
-    var i = Math.min(Math.max(index, 0), steps.length - 1);
-    state.tutorial = i;
-    var step = steps[i];
-    $$(".tut-step").forEach(function (btn) {
-      var active = Number(btn.getAttribute("data-tutorial")) === i;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-selected", active ? "true" : "false");
+  function selectVideo(index) {
+    var items = videoItems();
+    if (!items.length) return;
+    var i = Math.min(Math.max(index, 0), items.length - 1);
+    state.video = i;
+    var v = items[i];
+    $$("[data-video]").forEach(function (btn) {
+      var on = Number(btn.getAttribute("data-video")) === i;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
     });
-    var stage = $("#tut-stage");
+    var stage = $("#vid-stage");
     if (!stage) return;
-    stage.setAttribute("aria-labelledby", "tut-tab-" + i);
-    $("#tut-badge").textContent = "Step " + step.n + " of 0" + steps.length;
-    $("#tut-title").textContent = step.title;
-    $("#tut-desc").textContent = step.desc;
-    $("#tut-video").innerHTML = tutorialFrame(step);
+    stage.setAttribute("aria-labelledby", "vid-tab-" + i);
+    stage.className = "tutorial-stage panel tone-" + (v.tone || "violet");
+    $("#vid-badge").textContent = v.badge;
+    $("#vid-title").textContent = v.title;
+    $("#vid-desc").textContent = v.desc;
+    $("#vid-video").innerHTML = videoFrame(v);
   }
 
   /* =====================================================================
-     EMBEDDED PAGES (Time Table, Suggestion Form, Tasks)
+     SINGLE-BUTTON SCREENS (Time Table, Suggestion Form)
      ===================================================================== */
-  function embedCard(opts) {
-    return '<div class="embed-card panel tone-' + (opts.tone || "blue") + '">' +
-      '<div class="embed-bar">' +
-        '<div class="embed-bar-title"><span class="embed-logo">' + icon(opts.icon || "globe") + "</span><div><strong>" + esc(opts.title) + "</strong><span>" + esc(opts.subtitle || "") + "</span></div></div>" +
-        extLinkBtn(opts.openLabel || "Open in new tab", opts.openHref, "btn btn-outline btn-sm", "externalLink") +
-      "</div>" +
-      '<div class="embed-frame ' + (opts.frameClass || "") + '">' + opts.frame + "</div>" +
-    "</div>";
+  function launchScreen(page, tile, note) {
+    return pageHead(page) +
+      screenSection(
+        '<div class="tile-grid tile-grid-single">' + tileHTML(tile, { launch: true, large: true }) + "</div>" +
+        (note ? '<div class="inline-note screen-note">' + icon("info") + "<p>" + esc(note) + "</p></div>" : "")
+      );
   }
 
   function renderTimetable() {
-    var p = D.pages.timetable;
     var t = D.timetable;
-    var card = embedCard({
-      tone: "indigo", icon: "calendarClock", title: "AIS Timetable", subtitle: "arrowad.edupage.org · live schedule",
-      openHref: t.openHref, openLabel: "Open in new tab", frameClass: "embed-frame-tall",
-      frame: '<iframe src="' + esc(t.src) + '" title="AIS school timetable on EduPage" loading="lazy" allowfullscreen referrerpolicy="no-referrer"></iframe>'
-    });
-    return pageHero(p) +
-      '<section class="section section-tight"><div class="container">' + card +
-        '<div class="inline-note">' + icon("info") + "<p>" + esc(t.note) + "</p></div>" +
-      "</div></section>";
+    return launchScreen(D.pages.timetable, {
+      title: "Open AIS Time Table", desc: "Live EduPage timetable · arrowad.edupage.org",
+      tone: "indigo", icon: "calendarClock", href: t.openHref
+    }, t.note);
   }
 
   function renderSuggestion() {
-    var p = D.pages.suggestion;
     var s = D.suggestion;
-    var card = embedCard({
-      tone: "rose", icon: "messageSquare", title: "English Department Suggestion Form", subtitle: "Google Forms · responses go to the department",
-      openHref: s.openHref, openLabel: "Open form in new tab", frameClass: "embed-frame-form",
-      frame: '<iframe src="' + esc(s.src) + '" title="English Department Suggestion Form" loading="lazy">Loading the suggestion form…</iframe>'
-    });
-    return pageHero(p) +
-      '<section class="section section-tight"><div class="container">' + card +
-        '<div class="inline-note">' + icon("info") + "<p>" + esc(s.note) + "</p></div>" +
-      "</div></section>";
+    return launchScreen(D.pages.suggestion, {
+      title: "Open Suggestion Form", desc: "Google Form · responses go straight to the English Department",
+      tone: "rose", icon: "messageSquare", href: s.openHref
+    }, s.note);
   }
 
   /* =====================================================================
@@ -661,8 +704,8 @@
       return "<li><span class=\"pd-step-icon\">" + icon(s.icon) + "</span><div><strong>" + (i + 1) + ". " + esc(s.title) + "</strong><p>" + esc(s.text) + "</p></div></li>";
     }).join("");
 
-    return pageHero(p) +
-      '<section class="section section-tight"><div class="container">' +
+    return pageHead(p) +
+      screenSection(
         '<div class="pd-grid">' +
           '<div class="pd-qr panel tone-teal">' +
             '<div class="pd-qr-frame"><img src="' + esc(a.qr) + '" alt="QR code to sign in to the Professional Development Program" width="1147" height="1147"></div>' +
@@ -675,35 +718,38 @@
             '<div class="pd-inst pd-inst-ar" lang="ar" dir="rtl"><span class="lang-tag">AR</span><p>' + esc(a.instructionsAr) + "</p></div>" +
             '<ol class="pd-steps">' + steps + "</ol>" +
           "</div>" +
-        "</div>" +
-      "</div></section>";
+        "</div>"
+      );
   }
 
   /* =====================================================================
-     TASKS (AIS Calendar Task Tracker iframe)
+     TASKS — update note + 3 launch buttons
      ===================================================================== */
   function renderTasks() {
-    var p = D.pages.tasks;
     var t = D.tasks;
     var noteText = String(t.note || "").replace(/^Update:\s*/i, "");
-    var card = embedCard({
-      tone: "blue", icon: "listChecks", title: "AIS Task Tracker", subtitle: "Live from the AIS Calendar · smartstudygrid.github.io/aiscalendar26-27",
-      openHref: t.src, openLabel: "Open in new tab", frameClass: "tracker-frame-wrap",
-      frame: '<iframe id="tracker-frame" src="' + esc(t.src) + '" title="AIS Calendar Task Tracker" loading="eager"></iframe>'
-    });
-
-    return pageHero(p) +
-      '<section class="section section-tight"><div class="container">' +
-        '<div class="task-callout tone-rose">' +
+    var tiles = [
+      {
+        title: "Open Task Tracker", desc: "Live AIS Calendar Task Tracker (opens in a new tab).",
+        tone: "blue", icon: "listChecks", href: t.src
+      },
+      {
+        title: t.primary.label, desc: "Open the Baseline Test format page in a new tab.",
+        tone: "rose", icon: t.primary.icon || "clipboard", href: t.primary.href
+      },
+      {
+        title: t.info.label, desc: "Sections, marks and deadline explained.",
+        tone: "rose", icon: "info", action: "modal", arg: t.info.modal
+      }
+    ];
+    return pageHead(D.pages.tasks) +
+      screenSection(
+        '<div class="task-callout task-callout-compact">' +
           '<span class="callout-icon">' + icon("alertTriangle") + "</span>" +
           '<div class="callout-text"><span class="kicker">Update</span><p>' + esc(noteText) + "</p></div>" +
-          '<div class="callout-actions">' +
-            extLinkBtn(t.primary.label, t.primary.href, "btn-primary", t.primary.icon || "clipboard") +
-            modalLinkBtn(t.info.label, "modal", t.info.modal, "btn-outline", "info") +
-          "</div>" +
         "</div>" +
-        card +
-      "</div></section>";
+        launchGrid({ key: "tasks", tiles: tiles, gridClass: "cols-3" })
+      );
   }
 
   /* =====================================================================
@@ -711,55 +757,65 @@
      ===================================================================== */
   function renderAdminGate() {
     var g = D.admin.gate;
-    return '<section class="gate">' +
-      '<div class="container gate-inner">' +
-        '<div class="gate-art" aria-hidden="true">' +
-          '<span class="gate-orbit o1"></span><span class="gate-orbit o2"></span><span class="gate-orbit o3"></span>' +
-          '<div class="gate-shield">' + icon("shield") + '<span class="gate-shield-lock">' + icon("lock") + "</span></div>" +
-          '<div class="gate-art-copy"><span>English Department</span><strong>Admin workspace</strong></div>' +
+    var ap = D.admin.page;
+    var tags = D.admin.groups.map(function (grp) {
+      return "<span>" + icon(grp.icon || "link") + esc(grp.label) + "</span>";
+    }).join("");
+    return '<div class="gate-screen">' +
+      '<section class="gate">' +
+        '<div class="container gate-inner">' +
+          '<div class="gate-card">' +
+            '<span class="gate-eyebrow">' + icon("lock") + " " + esc(g.eyebrow) + "</span>" +
+            "<h1>" + esc(g.title) + "</h1>" +
+            "<p>" + esc(g.desc) + "</p>" +
+            '<form id="gate-form" novalidate autocomplete="off">' +
+              '<label for="admin-password">' + esc(g.label) + "</label>" +
+              '<div class="password-field">' +
+                '<span class="pf-icon">' + icon("lock") + "</span>" +
+                '<input id="admin-password" name="password" type="password" inputmode="numeric" placeholder="' + esc(g.placeholder) + '" autocomplete="current-password" aria-describedby="gate-error">' +
+                '<button type="button" class="pf-toggle" data-action="toggle-password" aria-label="Show password" aria-pressed="false"><span class="eye-show">' + icon("eye") + '</span><span class="eye-hide">' + icon("eyeOff") + "</span></button>" +
+              "</div>" +
+              '<p class="gate-error" id="gate-error" role="alert" hidden></p>' +
+              '<button type="submit" class="btn btn-gold btn-block"><span>' + esc(g.submit) + "</span>" + icon("arrowRight") + "</button>" +
+            "</form>" +
+            '<p class="gate-hint">' + icon("info") + "<span>" + esc(g.hint) + "</span></p>" +
+          "</div>" +
+          '<aside class="gate-side" aria-hidden="true">' +
+            '<span class="gate-side-icon">' + icon("shield") + "<i>" + icon("lock") + "</i></span>" +
+            '<span class="gate-side-kicker">' + esc(ap.kicker || "Admin area") + "</span>" +
+            "<h2>" + esc(ap.title || "Important Links") + "</h2>" +
+            "<p>" + esc(ap.desc || "") + "</p>" +
+            '<div class="gate-side-tags">' + tags + "</div>" +
+          "</aside>" +
         "</div>" +
-        '<div class="gate-card">' +
-          '<span class="gate-eyebrow">' + icon("lock") + " " + esc(g.eyebrow) + "</span>" +
-          "<h1>" + esc(g.title) + "</h1>" +
-          "<p>" + esc(g.desc) + "</p>" +
-          '<form id="gate-form" novalidate autocomplete="off">' +
-            '<label for="admin-password">' + esc(g.label) + "</label>" +
-            '<div class="password-field">' +
-              '<span class="pf-icon">' + icon("lock") + "</span>" +
-              '<input id="admin-password" name="password" type="password" inputmode="numeric" placeholder="' + esc(g.placeholder) + '" autocomplete="current-password" aria-describedby="gate-error">' +
-              '<button type="button" class="pf-toggle" data-action="toggle-password" aria-label="Show password" aria-pressed="false"><span class="eye-show">' + icon("eye") + '</span><span class="eye-hide">' + icon("eyeOff") + "</span></button>" +
-            "</div>" +
-            '<p class="gate-error" id="gate-error" role="alert" hidden></p>' +
-            '<button type="submit" class="btn btn-gold btn-block"><span>' + esc(g.submit) + "</span>" + icon("arrowRight") + "</button>" +
-          "</form>" +
-          '<p class="gate-hint">' + icon("info") + "<span>" + esc(g.hint) + "</span></p>" +
-        "</div>" +
-      "</div>" +
-    "</section>";
+      "</section>" +
+    "</div>";
   }
 
   function renderAdminPage() {
     var admin = D.admin;
-    var hero = pageHero(Object.assign({}, admin.page, { tone: "violet", icon: "key", kicker: admin.page.kicker }));
-    var groups = admin.groups.map(function (g) {
-      return '<section class="tile-group tone-' + g.tone + '">' +
-        '<div class="group-head"><span class="group-dot"></span><h2>' + esc(g.label) + '</h2><span class="group-count">' + g.tiles.length + " links</span></div>" +
-        '<p class="group-desc">' + esc(g.desc) + "</p>" +
-        '<div class="tile-grid tile-grid-3">' + g.tiles.map(function (t) { return tileHTML(t); }).join("") + "</div>" +
-      "</section>";
-    }).join("");
-
-    return hero +
-      '<section class="section section-tight"><div class="container">' +
-        '<div class="admin-toolbar">' +
+    var tiles = [];
+    var cats = admin.groups.map(function (g) {
+      g.tiles.forEach(function (t) {
+        var copy = {};
+        for (var k in t) copy[k] = t[k];
+        copy.cat = g.key;
+        copy.tone = t.tone || g.tone;
+        tiles.push(copy);
+      });
+      return { key: g.key, label: g.label, tone: g.tone, icon: g.icon };
+    });
+    return pageHead(Object.assign({}, admin.page, { tone: "violet", icon: "key" })) +
+      screenSection(
+        '<div class="admin-toolbar admin-toolbar-compact">' +
           '<div class="admin-status">' + icon("shieldCheck") + "<div><strong>Admin unlocked</strong><span>Access is active for this browser tab only.</span></div></div>" +
           '<div class="admin-toolbar-actions">' +
             '<a class="btn btn-outline btn-sm" href="#/home">' + icon("home") + "<span>Dashboard</span></a>" +
             '<button type="button" class="btn btn-dark btn-sm" data-action="admin-lock">' + icon("lock") + "<span>Lock admin</span></button>" +
           "</div>" +
         "</div>" +
-        '<div class="category-stack admin-stack">' + groups + "</div>" +
-      "</div></section>";
+        launchGrid({ key: "admin", tiles: tiles, cats: cats, gridClass: "cols-5", noun: "links" })
+      );
   }
 
   function renderNotFound() {
@@ -819,18 +875,6 @@
     if (target && document.body.contains(target)) {
       try { target.focus(); } catch (e) { /* ignore */ }
     }
-  }
-
-  function openVideo(key) {
-    var v = D.videos[key];
-    if (!v) return;
-    openModal(
-      modalHead({ kicker: "Video tutorial", title: v.title, tone: v.tone, icon: v.icon || "playCircle" }) +
-      '<p class="modal-lead">' + esc(v.desc) + "</p>" +
-      '<div class="video-frame video-frame-modal"><iframe src="' + esc(v.embed) + '" title="' + esc(v.title) + '" allow="fullscreen; autoplay; encrypted-media" referrerpolicy="no-referrer"></iframe></div>' +
-      '<p class="modal-footnote">' + icon("info") + " Video hosted on MEGA. Press Esc or close this window to stop playback.</p>",
-      { label: v.title, dialogClass: "modal-video" }
-    );
   }
 
   function openLightbox(key) {
@@ -935,6 +979,57 @@
     }
   }
 
+  function openActivityModal(index) {
+    var a = D.coCurriculars.activities[index];
+    if (!a) return;
+    var actions = "";
+    if (a.link && a.link.href) {
+      actions += extLinkBtn(a.link.label || "Open link", a.link.href, "btn-primary", a.icon || "link");
+    }
+    if (a.modal) {
+      actions += modalLinkBtn("View Spelling Bee lists", "modal", a.modal, "btn-outline", "list");
+    }
+    if (!actions) {
+      actions = '<button type="button" class="btn btn-outline" data-action="close-modal">' + icon("check") + "<span>Got it</span></button>";
+    }
+    openModal(
+      modalHead({ kicker: "Co-Curricular · " + a.n, title: a.title, tone: a.tone, icon: a.icon }) +
+      '<p class="modal-lead">' + esc(a.desc) + "</p>" +
+      '<div class="modal-actions">' + actions + "</div>",
+      { label: a.title }
+    );
+  }
+
+  function openWeeklyTaskModal(index) {
+    var t = D.weeklyTasks.tasks[index];
+    if (!t) return;
+    openModal(
+      modalHead({ kicker: "Weekly task · " + t.n, title: t.title, tone: t.tone, icon: t.icon }) +
+      '<div class="modal-task-body tone-' + t.tone + '">' +
+        '<div class="task-when modal-task-when">' + icon("calendar") + esc(t.when) + "</div>" +
+        '<ul class="task-points modal-task-points">' + t.points.map(function (p) { return "<li>" + icon("check") + "<span>" + esc(p) + "</span></li>"; }).join("") + "</ul>" +
+      "</div>",
+      { label: t.title }
+    );
+  }
+
+  function openLeadersModal(index) {
+    var g = D.gradeLeaders.groups[index];
+    if (!g) return;
+    var rows = g.leaders.map(function (l) {
+      var initials = l.name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase();
+      return '<li class="leader-row">' +
+        '<span class="leader-avatar">' + esc(initials) + "</span>" +
+        '<span class="leader-info"><strong>' + esc(l.name) + "</strong><em>" + esc(l.grade) + "</em></span>" +
+        (l.note ? '<span class="leader-note">' + esc(l.note) + "</span>" : "") + "</li>";
+    }).join("");
+    openModal(
+      modalHead({ kicker: g.desc, title: g.label, tone: g.tone, icon: g.icon }) +
+      '<ul class="leader-list leader-list-modal tone-' + g.tone + '">' + rows + "</ul>",
+      { label: g.label }
+    );
+  }
+
   /* =====================================================================
      AUDIO PLAYER (Weekly Tasks)
      ===================================================================== */
@@ -999,44 +1094,17 @@
   }
 
   /* =====================================================================
-     TASK TRACKER IFRAME — auto height (falls back to CSS height)
+     LAYOUT HEIGHT VARIABLES — lets video tutorials fit without scrolling
      ===================================================================== */
-  function initTracker() {
-    var frame = $("#tracker-frame");
-    if (!frame) return;
-    var last = 0;
-    function size() {
-      try {
-        var doc = frame.contentDocument;
-        if (!doc || !doc.body) return;
-        /* Measure the tracker's content wrapper, not body.scrollHeight:
-           the body is min-h-screen, so body.scrollHeight would always equal
-           the iframe viewport and keep growing it on every pass. */
-        var root = doc.querySelector(".max-w-5xl") || doc.body;
-        var h = Math.ceil(root.getBoundingClientRect().height);
-        var cs = doc.defaultView.getComputedStyle(doc.body);
-        h += (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + 8;
-        if (h > 320 && Math.abs(h - last) > 2) {
-          last = h;
-          frame.style.height = h + "px";
-        }
-      } catch (e) { /* file:// or cross-origin: CSS fallback height applies */ }
-    }
-    frame.addEventListener("load", function () {
-      last = 0;
-      size(); setTimeout(size, 400); setTimeout(size, 1500);
-      try {
-        var doc = frame.contentDocument;
-        if (doc && doc.body && "ResizeObserver" in window) {
-          var root = doc.querySelector(".max-w-5xl") || doc.body;
-          if (!frame._trackerRO) frame._trackerRO = new ResizeObserver(function () { size(); });
-          frame._trackerRO.disconnect();
-          frame._trackerRO.observe(root);
-        }
-      } catch (e) { /* ignore */ }
-    });
-    size();
-    setTimeout(size, 500);
+  function updateLayoutVars() {
+    var header = $("#site-header");
+    var footer = $(".site-footer");
+    var hh = header ? header.offsetHeight : 74;
+    var fh = footer ? footer.offsetHeight : 190;
+    var root = document.documentElement;
+    root.style.setProperty("--header-h", hh + "px");
+    root.style.setProperty("--footer-h", fh + "px");
+    root.style.setProperty("--app-h", Math.max(320, window.innerHeight - hh - fh) + "px");
   }
 
   /* =====================================================================
@@ -1117,6 +1185,7 @@
      ===================================================================== */
   function pageTitle(route) {
     if (route === "home") return null;
+    if (route === "exam-creator-tutorials") route = "videos";
     if (route === "admin") return isAdminUnlocked() ? D.admin.page.title : D.admin.gate.title;
     return D.pages[route] ? D.pages[route].title : "Page not found";
   }
@@ -1133,11 +1202,12 @@
       case "home": html = renderHome(); break;
       case "resources": html = renderResources(); break;
       case "exam": html = renderExam(); break;
+      case "more": html = renderMore(); break;
       case "gdrive": html = renderGDrive(); break;
       case "weekly-tasks": html = renderWeeklyTasks(); break;
       case "grade-leaders": html = renderGradeLeaders(); break;
       case "co-curriculars": html = renderCoCurriculars(); break;
-      case "exam-creator-tutorials": html = renderTutorials(); break;
+      case "videos": html = renderVideos(); break;
       case "timetable": html = renderTimetable(); break;
       case "suggestion": html = renderSuggestion(); break;
       case "pd-attendance": html = renderPdAttendance(); break;
@@ -1154,20 +1224,27 @@
 
     if (route === "home") {
       applyHomeFilter();
+    } else if (route === "resources") {
+      applyLaunchFilter("resources");
+    } else if (route === "gdrive") {
+      applyLaunchFilter("gdrive");
     } else if (route === "weekly-tasks") {
       initAudioPlayer();
-    } else if (route === "tasks") {
-      initTracker();
-    } else if (route === "admin" && !isAdminUnlocked()) {
-      var pass = $("#admin-password");
-      if (pass) { try { pass.focus({ preventScroll: true }); } catch (e) { /* older browsers */ } }
+    } else if (route === "admin") {
+      if (isAdminUnlocked()) {
+        applyLaunchFilter("admin");
+      } else {
+        var pass = $("#admin-password");
+        if (pass) { try { pass.focus({ preventScroll: true }); } catch (e) { /* older browsers */ } }
+      }
     }
+    updateLayoutVars();
   }
 
   function onRouteChange() {
     var h = window.location.hash || "";
     if (h && h.indexOf("#/") !== 0) return; /* ignore #main skip-link and other plain anchors */
-    state.route = parseRoute();
+    state.route = resolveRoute();
     render();
   }
 
@@ -1199,6 +1276,17 @@
       if (target === state.route) window.scrollTo({ top: 0, behavior: motionOK() ? "smooth" : "auto" });
     }
 
+    var launchChip = t.closest("[data-launch-chip]");
+    if (launchChip) {
+      var lscope = launchChip.closest("[data-launch-scope]");
+      if (lscope) {
+        var lkey = lscope.getAttribute("data-launch-scope");
+        state.launchCats[lkey] = launchChip.getAttribute("data-launch-chip");
+        applyLaunchFilter(lkey);
+      }
+      return;
+    }
+
     var chip = t.closest("[data-filter-cat]");
     if (chip) { state.filter.cat = chip.getAttribute("data-filter-cat"); applyHomeFilter(); return; }
 
@@ -1210,8 +1298,8 @@
       return;
     }
 
-    var tut = t.closest("[data-tutorial]");
-    if (tut) { selectTutorial(Number(tut.getAttribute("data-tutorial"))); return; }
+    var tut = t.closest("[data-video]");
+    if (tut) { selectVideo(Number(tut.getAttribute("data-video"))); return; }
 
     var scrollBtn = t.closest("[data-scroll-to]");
     if (scrollBtn) {
@@ -1225,8 +1313,10 @@
     var action = act.getAttribute("data-action");
     var arg = act.getAttribute("data-arg") || "";
 
-    if (action === "video") { closeMenus(); openVideo(arg); }
-    else if (action === "modal") { closeMenus(); openInfoModal(arg); }
+    if (action === "modal") { closeMenus(); openInfoModal(arg); }
+    else if (action === "activity") { closeMenus(); openActivityModal(Number(arg)); }
+    else if (action === "weekly-task") { closeMenus(); openWeeklyTaskModal(Number(arg)); }
+    else if (action === "leaders-group") { closeMenus(); openLeadersModal(Number(arg)); }
     else if (action === "lightbox") { openLightbox(arg); }
     else if (action === "close-modal") { closeModal(); }
     else if (action === "denied-retry") {
@@ -1284,7 +1374,7 @@
      INIT
      ===================================================================== */
   function init() {
-    state.route = parseRoute();
+    state.route = resolveRoute();
     updateVisitCounter();
     updateFullscreenButton();
 
@@ -1310,9 +1400,12 @@
     if (fsBtn) fsBtn.addEventListener("click", toggleFullscreen);
 
     window.addEventListener("hashchange", onRouteChange);
+    window.addEventListener("resize", updateLayoutVars);
+    window.addEventListener("load", updateLayoutVars);
     document.addEventListener("fullscreenchange", updateFullscreenButton);
     document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
 
+    updateLayoutVars();
     render();
   }
 
