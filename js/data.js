@@ -334,8 +334,8 @@ window.AIS_DATA = {
         href: "https://mega.nz/file/33wyySQA#Bnl3-D4wUmTB0wJX-ZSUsumDxOOFdg8viUXhKUJDrUs", badge: "MEGA"
       },
       {
-        title: "Bonus Quiz Link", cat: "grades", tone: "amber", icon: "link",
-        desc: "Open the bonus quiz directly in the browser.",
+        title: "Quiz to Schoology SCORM (Method 3 Link)", cat: "grades", tone: "amber", icon: "link",
+        desc: "Open the SCORM quiz link directly in the browser.",
         href: "https://smartstudygrid.github.io/scorm-quiz/", badge: "Open"
       }
     ]
