@@ -72,7 +72,7 @@ Tiles are plain objects in a list. Find the right list, copy an existing entry a
 
 | Where the tile appears | File → property |
 | --- | --- |
-| Home page (20 launchpad buttons, ordered by category) | `js/data.js` → `home.tiles` |
+| Home page (21 launchpad buttons, ordered by category) | `js/data.js` → `home.tiles` |
 | Home hero text, search placeholder and "Popular" tags | `js/data.js` → `home.hero` |
 | Home category chips | `js/data.js` → `home.categories` |
 | More page (6 shortcut buttons) | `js/data.js` → `more.tiles` |
@@ -239,7 +239,7 @@ filter chips and a live "Showing X of Y" count).
 
 | Route | Page | Rendered by (`js/app.js`) |
 | --- | --- | --- |
-| `#/home` | Home — single-screen launchpad: short hero, search, category chips, 20 link buttons (incl. **More**) | `renderHome` |
+| `#/home` | Home — single-screen launchpad: short hero, search, category chips, 21 link buttons (incl. **Bubble Sheet (Exam)** and **More**) | `renderHome` |
 | `#/resources` | Resources — 16 launch buttons with 3 category filter chips + live count | `renderResources` |
 | `#/exam` | Exam — all 7 exam tools: Pre-Myais-Marks, Semester 1 Final Exam, Mid Term Schedule, Exam Creator, Bubble Sheet (Exam), Baseline Test, Exam Creator Tutorials (opens the Videos page with the first tutorial selected) | `renderExam` |
 | `#/more` | More — 6 shortcut buttons for the header More items (Co-Curriculars, Videos, Time Table, PD Attendance, Suggestion Form, Admin Area) | `renderMore` |
@@ -276,7 +276,7 @@ filter chips and a live "Showing X of Y" count).
   Leader details open in these pop-ups, so the screens behind them stay uncluttered.
 - **Compact, Home-style screens (no desktop scrolling)** — every route is a one-screen
   button page. Home has a short hero (one-line description, search and popular tags beside
-  it) and one flat grid of 20 category-coloured link buttons (6 per row on desktop). Every
+  it) and one flat grid of 21 category-coloured link buttons (6 per row on desktop). Every
   other page starts with the light `.page-head` strip and uses the shared launch grid
   (5 / 4 / 3 columns depending on the page, narrowing on tablets and phones). Detail
   content that used to sit on the page — weekly task steps, grade leader groups,
@@ -288,8 +288,9 @@ filter chips and a live "Showing X of Y" count).
 - **Exam page** — every exam-related item is collected here: Pre-Myais-Marks, Semester 1
   Final Exam, Mid Term Schedule, Exam Creator, Bubble Sheet (Exam), Baseline Test and
   Exam Creator Tutorials. The first six open in a new tab; the tutorials button opens the
-  Videos page with the first Exam Creator tutorial selected. These exam tiles were removed
-  from the Home grid; Attendance stays on Home.
+  Videos page with the first Exam Creator tutorial selected. Most exam tiles were removed
+  from the Home grid, but **Bubble Sheet (Exam)** has a shortcut on Home under Assessment
+  (alongside Attendance) and opens the same ZipGrade link.
 - **Resources, G Drive and Admin filters** — category chips above the launch grid filter
   the buttons instantly, show the active chip, and update a live "Showing X of Y" count.
   Resources has three categories (Exams & Vocabulary, Planning & Classroom, Grades &
@@ -303,7 +304,7 @@ filter chips and a live "Showing X of Y" count).
   single-column on tablets and phones.
 - **Home search** — filters the Home buttons live across title, description, keywords and
   category; combines with the category chips; shows a friendly empty state with
-  "Clear filters" and a "Showing X of 20 links" counter.
+  "Clear filters" and a "Showing X of 21 links" counter.
 - **Weekly Tasks audio** — custom play/pause button, seek bar, elapsed/total time and speed
   cycling (1× → 1.25× → 1.5× → 0.75×).
 - **Posters** — the Weekly Tasks and Grade Leaders posters each have a poster button that

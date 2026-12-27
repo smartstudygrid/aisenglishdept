@@ -132,6 +132,12 @@ window.AIS_DATA = {
         route: "exam", keywords: "exam pre myais marks assessment tools papers"
       },
       {
+        title: "Bubble Sheet (Exam)", cat: "assessment", tone: "rose", icon: "scan",
+        desc: "ZipGrade bubble sheet for exam scanning.",
+        href: "https://www.zipgrade.com/sharing/ilEqEU8k/",
+        keywords: "bubble sheet zipgrade exam scan answer sheet omr"
+      },
+      {
         title: "Attendance", cat: "assessment", tone: "rose", icon: "userCheck",
         desc: "Attendance for English department meetings.",
         href: "https://smartstudygrid.github.io/attendance-for-meeting-eng-boys/",
