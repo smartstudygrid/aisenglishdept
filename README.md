@@ -73,8 +73,9 @@ Tiles are plain objects in a list. Find the right list, copy an existing entry a
 | Where the tile appears | File → property |
 | --- | --- |
 | Home page (21 launchpad buttons, ordered by category) | `js/data.js` → `home.tiles` |
-| Home hero text, search placeholder and "Popular" tags | `js/data.js` → `home.hero` |
-| Home category chips | `js/data.js` → `home.categories` |
+| Home hero text and search placeholder | `js/data.js` → `home.hero` |
+| Home group order and colour keys (no Home chips shown) | `js/data.js` → `home.categories` |
+| Header primary tabs (label, route, icon, tone) | `js/data.js` → `nav.primary` |
 | More page (6 shortcut buttons) | `js/data.js` → `more.tiles` |
 | Resources page (16 launch buttons) | `js/data.js` → `resources.tiles` |
 | G Drive page (13 folder buttons) | `js/data.js` → `gdrive.groups[].folders` |
@@ -97,9 +98,9 @@ A tile looks like this:
 }
 ```
 
-How a tile uses these fields: `title` is the button label, `cat` sets its position, category
-filter and colour on category-filtered screens (Home tiles are grouped in the order of
-`home.categories`), and `desc` is used as the hover tooltip (`title` attribute) and as
+How a tile uses these fields: `title` is the button label, `cat` sets its position on Home
+(Home tiles are grouped in the order of `home.categories`) and its category filter on the
+filterable screens, and `desc` is used as the hover tooltip (`title` attribute) and as
 searchable text. Every page now uses the compact Home-style launch buttons, so `desc` is
 not printed on them — except the two large single-button screens (Time Table and Suggestion
 Form), which show it under the label.
@@ -239,9 +240,9 @@ filter chips and a live "Showing X of Y" count).
 
 | Route | Page | Rendered by (`js/app.js`) |
 | --- | --- | --- |
-| `#/home` | Home — single-screen launchpad: short hero, search, category chips, 21 link buttons (incl. **Bubble Sheet (Exam)** and **More**) | `renderHome` |
+| `#/home` | Home — single-screen launchpad: short hero, search, 21 larger link buttons filling the screen (incl. **Bubble Sheet (Exam)** and **More**); no popular tags or category chips | `renderHome` |
 | `#/resources` | Resources — 16 launch buttons with 3 category filter chips + live count | `renderResources` |
-| `#/exam` | Exam — all 7 exam tools: Pre-Myais-Marks, Semester 1 Final Exam, Mid Term Schedule, Exam Creator, Bubble Sheet (Exam), Baseline Test, Exam Creator Tutorials (opens the Videos page with the first tutorial selected) | `renderExam` |
+| `#/exam` | Exam — all 7 exam tools: Pre-Myais-Marks, Semester 1 Final Exam, Mid Term Schedule, Exam Creator, Bubble Sheet (Exam), Baseline Test, Exam Creator Tutorials (opens the Videos page with the first tutorial selected); dedicated header tab next to Resources | `renderExam` |
 | `#/more` | More — 6 shortcut buttons for the header More items (Co-Curriculars, Videos, Time Table, PD Attendance, Suggestion Form, Admin Area) | `renderMore` |
 | `#/tasks` | Tasks — update callout + 3 buttons: Open Task Tracker (new tab), Baseline Test Format (new tab), What is the Baseline Test? (pop-up) | `renderTasks` |
 | `#/gdrive` | G Drive — 13 folder buttons with 3 grade filter chips + live count | `renderGDrive` |
@@ -274,13 +275,21 @@ filter chips and a live "Showing X of Y" count).
 - **Popup dialogs** — close with `×`, `Esc`, or by clicking the dark backdrop; focus is
   trapped inside the dialog and restored when it closes. Activity, Weekly Task and Grade
   Leader details open in these pop-ups, so the screens behind them stay uncluttered.
+- **Header navigation** — the desktop primary tabs are icon pills in a soft tray: Home,
+  Resources, Exam, Tasks, G Drive, Weekly Tasks and Grade Leaders (Exam sits right after
+  Resources). Each tab has its own tone colour; the active tab uses a filled tone gradient
+  with a white label so it is easy to spot. The More button matches the same pill style,
+  and the mobile menu shows the same primary tabs with icons. Tabs are defined in
+  `js/data.js` → `nav.primary` (`label`, `route`, `icon`, `tone`).
 - **Compact, Home-style screens (no desktop scrolling)** — every route is a one-screen
-  button page. Home has a short hero (one-line description, search and popular tags beside
-  it) and one flat grid of 21 category-coloured link buttons (6 per row on desktop). Every
-  other page starts with the light `.page-head` strip and uses the shared launch grid
-  (5 / 4 / 3 columns depending on the page, narrowing on tablets and phones). Detail
-  content that used to sit on the page — weekly task steps, grade leader groups,
-  co-curricular write-ups, Spelling Bee links — now lives in pop-ups.
+  button page. Home has a short hero (one-line description and search — no popular tags or
+  category chips) and one grid of 21 larger category-coloured link buttons (6 per row on
+  desktop). On desktop its launcher stretches to fill the space between header and footer,
+  so the buttons are taller and the page never scrolls; the grid keeps four equal rows when
+  search filters the tiles. Every other page starts with the light `.page-head` strip and
+  uses the shared launch grid (5 / 4 / 3 columns depending on the page, narrowing on tablets
+  and phones). Detail content that used to sit on the page — weekly task steps, grade
+  leader groups, co-curricular write-ups, Spelling Bee links — now lives in pop-ups.
 - **More screen** — the Home **More** button opens `#/more`, which collects the header
   More-menu items as large shortcut buttons: Co-Curriculars, Videos, Time Table, PD
   Attendance, Suggestion Form and Admin Area. All of these are routed pages. The header
@@ -288,9 +297,10 @@ filter chips and a live "Showing X of Y" count).
 - **Exam page** — every exam-related item is collected here: Pre-Myais-Marks, Semester 1
   Final Exam, Mid Term Schedule, Exam Creator, Bubble Sheet (Exam), Baseline Test and
   Exam Creator Tutorials. The first six open in a new tab; the tutorials button opens the
-  Videos page with the first Exam Creator tutorial selected. Most exam tiles were removed
-  from the Home grid, but **Bubble Sheet (Exam)** has a shortcut on Home under Assessment
-  (alongside Attendance) and opens the same ZipGrade link.
+  Videos page with the first Exam Creator tutorial selected. The page also has its own
+  **Exam** tab in the header next to Resources. Most exam tiles were removed from the Home
+  grid, but **Bubble Sheet (Exam)** has a shortcut on Home under Assessment (alongside
+  Attendance) and opens the same ZipGrade link.
 - **Resources, G Drive and Admin filters** — category chips above the launch grid filter
   the buttons instantly, show the active chip, and update a live "Showing X of Y" count.
   Resources has three categories (Exams & Vocabulary, Planning & Classroom, Grades &
@@ -303,8 +313,9 @@ filter chips and a live "Showing X of Y" count).
   (≤ 700px tall), so the button screens still fit without scrolling. The layout is
   single-column on tablets and phones.
 - **Home search** — filters the Home buttons live across title, description, keywords and
-  category; combines with the category chips; shows a friendly empty state with
-  "Clear filters" and a "Showing X of 21 links" counter.
+  category; shows a friendly empty state with a "Clear search" button. The category chips
+  and the old "Showing X of 21 links" counter were removed from Home, and Home search
+  remains fully working.
 - **Weekly Tasks audio** — custom play/pause button, seek bar, elapsed/total time and speed
   cycling (1× → 1.25× → 1.5× → 0.75×).
 - **Posters** — the Weekly Tasks and Grade Leaders posters each have a poster button that
@@ -359,8 +370,8 @@ The site is 100% static and this repository is the website. GitHub Pages serves 
   `index.html`, `analytics-frame.html`, `meta.xml`) was removed from the site and remains
   only in earlier git history if it is ever needed.
 
-Before publishing, spot-check in a browser: Home search and category chips, the **More**
-button, the Exam page (all 7 tools), the Resources/GDrive/Admin filter chips, a tile from
-each section, Weekly Tasks audio and a task pop-up, the Videos sidebar switcher (dashboard
-and tutorial videos), the Exam Creator Tutorials alias, and the Admin lock/unlock
-(`#/admin`, password in `js/data-admin.js`).
+Before publishing, spot-check in a browser: Home search (and the removed Home chips/popular
+tags), the **Exam** header tab, the **More** button, the Exam page (all 7 tools), the
+Resources/GDrive/Admin filter chips, a tile from each section, Weekly Tasks audio and a task
+pop-up, the Videos sidebar switcher (dashboard and tutorial videos), the Exam Creator
+Tutorials alias, and the Admin lock/unlock (`#/admin`, password in `js/data-admin.js`).

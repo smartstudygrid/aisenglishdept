@@ -121,7 +121,7 @@
 
   /* ---------- app state & routes ---------- */
   var ROUTES = ["home", "resources", "exam", "more", "tasks", "gdrive", "weekly-tasks", "grade-leaders", "co-curriculars", "videos", "exam-creator-tutorials", "timetable", "suggestion", "pd-attendance", "admin"];
-  var state = { route: "home", filter: { query: "", cat: "all" }, launchCats: {}, video: 0, lastFocus: null };
+  var state = { route: "home", filter: { query: "" }, launchCats: {}, video: 0, lastFocus: null };
 
   function parseRoute() {
     var h = window.location.hash || "";
@@ -148,8 +148,12 @@
      ===================================================================== */
   function renderNav() {
     var r = state.route;
+    function navLabel(n) {
+      return '<span class="nav-ico">' + icon(n.icon || "link") + '</span><span class="nav-label">' + esc(n.label) + "</span>";
+    }
     var primary = D.nav.primary.map(function (n) {
-      return '<a class="nav-link' + (r === n.route ? " is-active" : "") + '" href="#/' + n.route + '"' + (r === n.route ? ' aria-current="page"' : "") + ">" + esc(n.label) + "</a>";
+      var active = r === n.route;
+      return '<a class="nav-link tone-' + esc(n.tone || "blue") + (active ? " is-active" : "") + '" href="#/' + n.route + '"' + (active ? ' aria-current="page"' : "") + ">" + navLabel(n) + "</a>";
     }).join("\n");
     $("#primary-nav").innerHTML = primary;
 
@@ -168,7 +172,7 @@
     $("#more-btn").setAttribute("aria-current", moreActive ? "true" : "false");
 
     var mob = D.nav.primary.map(function (n) {
-      return '<a class="m-link' + (r === n.route ? " is-active" : "") + '" href="#/' + n.route + '">' + esc(n.label) + "</a>";
+      return '<a class="m-link tone-' + esc(n.tone || "blue") + (r === n.route ? " is-active" : "") + '" href="#/' + n.route + '">' + navLabel(n) + "</a>";
     }).join("");
     mob += '<div class="m-label">More</div>';
     mob += D.nav.more.filter(function (n) { return !n.divider; }).map(function (n) {
@@ -337,17 +341,10 @@
      ===================================================================== */
   function renderHome() {
     var h = D.home;
-    var total = h.tiles.length;
     /* Keep category order (Planning → Assessment → Teaching → Department →
        Administration) so the colour runs read left-to-right on the grid. */
     var tiles = [];
     groupByCategory(h.tiles, h.categories).forEach(function (g) { tiles = tiles.concat(g.tiles); });
-
-    var chips = '<button type="button" class="chip' + (state.filter.cat === "all" ? " is-active" : "") + '" data-filter-cat="all">' + icon("grid") + "<span>All</span><em>" + total + "</em></button>" +
-      D.home.categories.map(function (c) {
-        var count = h.tiles.filter(function (t) { return t.cat === c.key; }).length;
-        return '<button type="button" class="chip tone-' + c.tone + (state.filter.cat === c.key ? " is-active" : "") + '" data-filter-cat="' + c.key + '">' + icon(c.icon) + "<span>" + esc(c.label) + "</span><em>" + count + "</em></button>";
-      }).join("");
 
     return '<div class="home-shell">' +
 
@@ -363,24 +360,17 @@
               '<input id="home-search" type="search" placeholder="' + esc(h.hero.searchPlaceholder) + '" aria-label="Search links, tools and pages" autocomplete="off" spellcheck="false" value="' + esc(state.filter.query) + '">' +
               '<button type="button" class="search-clear" data-action="clear-filters" aria-label="Clear search"' + (state.filter.query ? "" : " hidden") + ">" + icon("x") + "</button>" +
             "</div>" +
-            '<div class="hero-popular"><span>Popular</span>' + h.hero.popular.map(function (p) {
-              return '<button type="button" class="popular-tag" data-search-tag="' + esc(p) + '">' + esc(p) + "</button>";
-            }).join("") + "</div>" +
           "</div>" +
         "</div>" +
       "</section>" +
 
       '<section class="home-launch" id="explore">' +
         '<div class="container home-launch-inner">' +
-          '<div class="home-toolbar">' +
-            '<div class="chips" role="group" aria-label="Filter links by category">' + chips + "</div>" +
-            '<span class="result-count" id="home-count" aria-live="polite"></span>' +
-          "</div>" +
           '<div id="home-tiles">' +
-            '<div class="tile-grid tile-grid-launch">' + tiles.map(function (t) { return tileHTML(t, { searchable: true, launch: true }); }).join("") + "</div>" +
+            '<div class="tile-grid tile-grid-launch tile-grid-home">' + tiles.map(function (t) { return tileHTML(t, { searchable: true, launch: true }); }).join("") + "</div>" +
             '<div class="empty-state" id="home-empty" hidden>' + icon("search") +
-              "<h3>No matches found</h3><p>Try a different keyword or clear the filters to see every link.</p>" +
-              '<button type="button" class="btn btn-primary" data-action="clear-filters">' + icon("rotateCcw") + "<span>Clear filters</span></button>" +
+              "<h3>No matches found</h3><p>Try a different keyword or clear the search to see every link.</p>" +
+              '<button type="button" class="btn btn-primary" data-action="clear-filters">' + icon("rotateCcw") + "<span>Clear search</span></button>" +
             "</div>" +
           "</div>" +
         "</div>" +
@@ -393,34 +383,23 @@
     var box = $("#home-tiles");
     if (!box) return;
     var q = state.filter.query.trim().toLowerCase();
-    var cat = state.filter.cat;
     var visible = 0;
+    var grid = $(".tile-grid-home", box);
 
     $$(".tile", box).forEach(function (el) {
-      var matchQ = !q || (el.getAttribute("data-search") || "").indexOf(q) >= 0;
-      var matchC = cat === "all" || el.getAttribute("data-cat") === cat;
-      var show = matchQ && matchC;
+      var show = !q || (el.getAttribute("data-search") || "").indexOf(q) >= 0;
       el.hidden = !show;
       if (show) visible += 1;
     });
-    $$(".tile-group", box).forEach(function (group) {
-      var any = $$(".tile", group).some(function (el) { return !el.hidden; });
-      group.hidden = !any;
-    });
+    if (grid) grid.hidden = visible === 0;
     var empty = $("#home-empty");
     if (empty) empty.hidden = visible !== 0;
-    var count = $("#home-count");
-    if (count) count.textContent = "Showing " + visible + " of " + D.home.tiles.length + " links";
-    $$("[data-filter-cat]").forEach(function (btn) {
-      btn.classList.toggle("is-active", btn.getAttribute("data-filter-cat") === cat);
-    });
     var clearBtn = $(".hero-search .search-clear");
     if (clearBtn) clearBtn.hidden = !state.filter.query;
   }
 
-  function setSearch(query, cat) {
+  function setSearch(query) {
     state.filter.query = query;
-    state.filter.cat = cat || "all";
     var input = $("#home-search");
     if (input) input.value = query;
     applyHomeFilter();
@@ -1287,17 +1266,6 @@
       return;
     }
 
-    var chip = t.closest("[data-filter-cat]");
-    if (chip) { state.filter.cat = chip.getAttribute("data-filter-cat"); applyHomeFilter(); return; }
-
-    var tag = t.closest("[data-search-tag]");
-    if (tag) {
-      setSearch(tag.getAttribute("data-search-tag"), "all");
-      var explore = $("#explore");
-      if (explore) explore.scrollIntoView({ behavior: motionOK() ? "smooth" : "auto", block: "start" });
-      return;
-    }
-
     var tut = t.closest("[data-video]");
     if (tut) { selectVideo(Number(tut.getAttribute("data-video"))); return; }
 
@@ -1331,7 +1299,7 @@
       toast("Admin locked");
     }
     else if (action === "clear-filters") {
-      setSearch("", "all");
+      setSearch("");
       var input = $("#home-search");
       if (input && act.classList.contains("btn")) input.focus();
     }

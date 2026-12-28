@@ -39,12 +39,13 @@ window.AIS_DATA = {
      --------------------------------------------------------------- */
   nav: {
     primary: [
-      { label: "Home", route: "home" },
-      { label: "Resources", route: "resources" },
-      { label: "Tasks", route: "tasks" },
-      { label: "G Drive", route: "gdrive" },
-      { label: "Weekly Tasks", route: "weekly-tasks" },
-      { label: "Grade Leaders", route: "grade-leaders" }
+      { label: "Home", route: "home", icon: "home", tone: "blue" },
+      { label: "Resources", route: "resources", icon: "grid", tone: "teal" },
+      { label: "Exam", route: "exam", icon: "graduation", tone: "rose" },
+      { label: "Tasks", route: "tasks", icon: "checkSquare", tone: "violet" },
+      { label: "G Drive", route: "gdrive", icon: "folder", tone: "amber" },
+      { label: "Weekly Tasks", route: "weekly-tasks", icon: "listChecks", tone: "indigo" },
+      { label: "Grade Leaders", route: "grade-leaders", icon: "users", tone: "emerald" }
     ],
     more: [
       { label: "Co-Curriculars", route: "co-curriculars", icon: "star" },
@@ -70,8 +71,7 @@ window.AIS_DATA = {
       title: "AIS English",
       titleAccent: "Dashboard",
       description: "Every tool, exam resource and department link — one click away.",
-      searchPlaceholder: "Search links, tools and pages…",
-      popular: ["Resources", "Weekly Tasks", "Exam", "Spelling Bee", "Admin"]
+      searchPlaceholder: "Search links, tools and pages…"
     },
     categories: [
       { key: "planning",   label: "Planning",       tone: "blue",  icon: "compass" },
