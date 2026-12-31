@@ -143,6 +143,12 @@ window.AIS_DATA = {
         href: "https://smartstudygrid.github.io/attendance-for-meeting-eng-boys/",
         keywords: "attendance meeting english boys"
       },
+      {
+        title: "Upload Writing Samples", cat: "assessment", tone: "rose", icon: "upload",
+        desc: "Upload student writing samples for exam moderation.",
+        href: "https://smartstudygrid.github.io/exam-writing-samples-with-moderation/",
+        keywords: "writing samples upload moderation exam essay submit"
+      },
 
       /* ------------------------- TEACHING ------------------------- */
       {
@@ -181,6 +187,12 @@ window.AIS_DATA = {
         title: "Co-Curriculars", cat: "department", tone: "amber", icon: "star",
         desc: "Seven English activities beyond the classroom.",
         route: "co-curriculars", keywords: "co curricular activities clubs english club spelling bee debates"
+      },
+      {
+        title: "School Wide Co-Curriculars", cat: "department", tone: "amber", icon: "globe",
+        desc: "School-wide activity programmes and clubs.",
+        href: "https://ais-activities.web.app/programs",
+        keywords: "school wide co curricular activities programs programmes clubs events"
       },
       {
         title: "Cognia Data Submission", cat: "department", tone: "amber", icon: "shieldCheck",

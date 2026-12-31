@@ -72,7 +72,7 @@ Tiles are plain objects in a list. Find the right list, copy an existing entry a
 
 | Where the tile appears | File → property |
 | --- | --- |
-| Home page (21 launchpad buttons, ordered by category) | `js/data.js` → `home.tiles` |
+| Home page (23 launchpad buttons, ordered by category) | `js/data.js` → `home.tiles` |
 | Home hero text and search placeholder | `js/data.js` → `home.hero` |
 | Home group order and colour keys (no Home chips shown) | `js/data.js` → `home.categories` |
 | Header primary tabs (label, route, icon, tone) | `js/data.js` → `nav.primary` |
@@ -240,7 +240,7 @@ filter chips and a live "Showing X of Y" count).
 
 | Route | Page | Rendered by (`js/app.js`) |
 | --- | --- | --- |
-| `#/home` | Home — single-screen launchpad: short hero, search, 21 larger link buttons filling the screen (incl. **Bubble Sheet (Exam)** and **More**); no popular tags or category chips | `renderHome` |
+| `#/home` | Home — single-screen launchpad: short hero, search, 23 larger link buttons filling the screen (incl. **Bubble Sheet (Exam)**, **Upload Writing Samples**, **School Wide Co-Curriculars** and **More**); no popular tags or category chips | `renderHome` |
 | `#/resources` | Resources — 16 launch buttons with 3 category filter chips + live count | `renderResources` |
 | `#/exam` | Exam — all 7 exam tools: Pre-Myais-Marks, Semester 1 Final Exam, Mid Term Schedule, Exam Creator, Bubble Sheet (Exam), Baseline Test, Exam Creator Tutorials (opens the Videos page with the first tutorial selected); dedicated header tab next to Resources | `renderExam` |
 | `#/more` | More — 6 shortcut buttons for the header More items (Co-Curriculars, Videos, Time Table, PD Attendance, Suggestion Form, Admin Area) | `renderMore` |
@@ -283,7 +283,7 @@ filter chips and a live "Showing X of Y" count).
   `js/data.js` → `nav.primary` (`label`, `route`, `icon`, `tone`).
 - **Compact, Home-style screens (no desktop scrolling)** — every route is a one-screen
   button page. Home has a short hero (one-line description and search — no popular tags or
-  category chips) and one grid of 21 larger category-coloured link buttons (6 per row on
+  category chips) and one grid of 23 larger category-coloured link buttons (6 per row on
   desktop). On desktop its launcher stretches to fill the space between header and footer,
   so the buttons are taller and the page never scrolls; the grid keeps four equal rows when
   search filters the tiles. Every other page starts with the light `.page-head` strip and
@@ -314,7 +314,7 @@ filter chips and a live "Showing X of Y" count).
   single-column on tablets and phones.
 - **Home search** — filters the Home buttons live across title, description, keywords and
   category; shows a friendly empty state with a "Clear search" button. The category chips
-  and the old "Showing X of 21 links" counter were removed from Home, and Home search
+  and the old "Showing X of 23 links" counter were removed from Home, and Home search
   remains fully working.
 - **Weekly Tasks audio** — custom play/pause button, seek bar, elapsed/total time and speed
   cycling (1× → 1.25× → 1.5× → 0.75×).
